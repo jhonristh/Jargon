@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Content Q&amp;A Framework · Jargon</title>
+  <meta name="theme-color" content="#07100d">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .qna-shell { padding-bottom: 110px; }
+    .qna-intro {
+      background: rgba(16, 34, 24, 0.72);
+      border: 1px solid var(--line);
+      padding: 24px 28px;
+      margin-bottom: 28px;
+    }
+    .qna-intro h2 { font-size: 24px; margin: 6px 0 10px; }
+    .qna-intro ol { margin: 12px 0 0; padding-left: 20px; color: var(--muted); }
+    .qna-intro li { margin: 4px 0; }
+    .qna-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+    .qna-nav a {
+      border: 1px solid var(--line);
+      padding: 6px 11px;
+      font: 10px 'DM Mono', monospace;
+      color: var(--muted);
+      transition: border-color .15s, color .15s;
+    }
+    .qna-nav a:hover { border-color: var(--green); color: var(--green); }
+    .qna-section {
+      border: 1px solid var(--line);
+      background: rgba(16, 34, 24, 0.36);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .qna-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+    .qna-section-head h2 { margin: 4px 0 0; font-size: 28px; }
+    .qna-badge {
+      font: 10px 'DM Mono', monospace;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: 4px 9px;
+      white-space: nowrap;
+    }
+    .qna-badge.done { color: var(--green); border-color: var(--green); }
+    .qna-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .qna-field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 18px; }
+    .qna-field:last-child { margin-bottom: 0; }
+    .qna-label {
+      font: 11px 'DM Mono', monospace;
+      color: var(--ink);
+      letter-spacing: .04em;
+    }
+    .qna-hint { font-size: 12px; color: var(--muted); margin: 0; }
+    input[type="text"],
+    input[type="email"],
+    input[type="url"],
+    textarea,
+    select {
+      width: 100%;
+      background: #07120c;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 10px 12px;
+      font: 14px/1.5 'DM Sans', Arial, sans-serif;
+      transition: border-color .15s;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: #07120c;
+      padding: 8px 12px;
+      font: 12px 'DM Sans', Arial, sans-serif;
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color .15s, color .15s, background .15s;
+    }
+    .pill input { accent-color: var(--green); margin: 0; cursor: pointer; }
+    .pill:has(input:checked) {
+      border-color: var(--green);
+      background: rgba(140, 245, 179, 0.1);
+      color: var(--ink);
+    }
+    .proj-box {
+      border: 1px solid var(--line);
+      background: rgba(7, 16, 13, 0.65);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .proj-box h3 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      color: var(--green);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .proj-box h3 small {
+      font: 10px 'DM Mono', monospace;
+      color: var(--muted);
+    }
+    .note-box {
+      border-left: 2px solid var(--green);
+      padding: 8px 14px;
+      background: rgba(140, 245, 179, 0.06);
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .output-wrap {
+      margin-top: 28px;
+      border: 1px solid #407652;
+      background: rgba(16, 34, 24, 0.55);
+      padding: 24px;
+    }
+    .output-wrap textarea {
+      font: 12px/1.6 'DM Mono', monospace;
+      min-height: 260px;
+      background: #050d09;
+    }
+    .export-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: rgba(6, 16, 11, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid #407652;
+      padding: 12px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .export-status {
+      font: 11px 'DM Mono', monospace;
+      color: var(--green);
+    }
+    .export-status small { color: var(--muted); display: block; margin-top: 2px; }
+    .export-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn-ghost {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      padding: 10px 14px;
+      font: 11px 'DM Mono', monospace;
+      transition: border-color .15s, color .15s;
+    }
+    .btn-ghost:hover { border-color: var(--green); color: var(--green); }
+    .btn-danger { color: #f59c9c; }
+    .btn-danger:hover { border-color: #f59c9c; color: #f59c9c; }
+    .btn-primary {
+      border: 1px solid var(--green);
+      background: var(--green);
+      color: #07130c;
+      padding: 10px 16px;
+      font: 11px 'DM Mono', monospace;
+      font-weight: 500;
+    }
+    @media (max-width: 760px) {
+      .qna-grid { grid-template-columns: 1fr; }
+      .qna-section { padding: 20px; }
+      .export-bar { padding: 12px 6%; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <a class="brand" href="../index.html">jargon<span>.</span></a>
+    <nav aria-label="Tool navigation">
+      <a href="../index.html">← Back to Site</a>
+      <a href="../about.html">About</a>
+      <a href="../projects.html">Projects</a>
+      <a href="../credentials.html">Credentials</a>
+    </nav>
+  </header>
+
+  <main id="main" class="qna-shell">
+    <div class="page-heading">
+      <p class="eyebrow">LOCAL PLANNING TOOL · NOT DEPLOYED TO VERCEL</p>
+      <h1>Website Content Q&amp;A Framework</h1>
+      <p class="lead">Decide exactly what goes onto your portfolio, section by section, without writing HTML.</p>
+    </div>
+
+    <div class="qna-intro">
+      <p class="eyebrow">HOW TO USE THIS FRAMEWORK</p>
+      <h2>You decide; the structure keeps everything consistent.</h2>
+      <ol>
+        <li>Fill in only what you want to decide or change — leave anything blank to keep the current site default.</li>
+        <li>Your answers auto-save locally in this browser (<code>localStorage</code>) as you type.</li>
+        <li>Click <strong>Preview Markdown</strong>, then <strong>Copy Markdown</strong> or <strong>Download .md</strong> and paste or share the file so the website can be updated directly from your decisions.</li>
+      </ol>
+    </div>
+
+    <div class="qna-nav" aria-label="Jump to section">
+      <a href="#sec-1">01 Strategy</a>
+      <a href="#sec-2">02 Visuals &amp; Portrait</a>
+      <a href="#sec-3">03 Hero</a>
+      <a href="#sec-4">04 Projects</a>
+      <a href="#sec-5">05 Skills</a>
+      <a href="#sec-6">06 About &amp; Journey</a>
+      <a href="#sec-7">07 Credentials &amp; Contact</a>
+      <a href="#export-preview">Markdown Output</a>
+    </div>
+
+    <form id="qna-form" novalidate>
+      <!-- 01 STRATEGY -->
+      <section class="qna-section" id="sec-1" data-sec="1">
+        <div class="qna-section-head">
+          <div>
+            <p class="eyebrow">SECTION 01</p>
+            <h2>Strategy &amp; Audience</h2>
+          </div>
+          <span class="qna-badge" data-badge="1">Optional</span>
+        </div>
+
+        <div class="qna-field">
+          <span class="qna-label">1.1 Primary goal for visitors right now</span>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="goal" value="Internships / OJT"> Internships / OJT</label>
+            <label class="pill"><input type="radio" name="goal" value="Freelance / Client Web Projects"> Freelance / Client Web Projects</label>
+            <label class="pill"><input type="radio" name="goal" value="Engineering Orgs & Hackathons"> Engineering Orgs &amp; Hackathons</label>
+            <label class="pill"><input type="radio" name="goal" value="Balanced All-Around Portfolio"> Balanced All-Around Portfolio</label>
+          </div>
+        </div>
+
+        <div class="qna-grid">
+          <div class="qna-field">
+            <label class="qna-label" for="target-roles">1.2 Target roles or opportunities</label>
+            <p class="qna-hint">Examples: Embedded/Hardware Intern, Frontend Developer, UI Designer.</p>
+            <input type="text" id="target-roles" name="target_roles" placeholder="e.g., Electronics Engineering Intern, Frontend / Web Developer">
+          </div>
+          <div class="qna-field">
+            <span class="qna-label">1.3 Preferred writing tone</span>
+            <div class="pills">
+              <label class="pill"><input type="radio" name="tone" value="Technical & Direct"> Technical &amp; Direct</label>
+              <label class="pill"><input type="radio" name="tone" value="Warm & Reflective"> Warm &amp; Reflective</label>
+              <label class="pill"><input type="radio" name="tone" value="Minimalist Editorial"> Minimalist Editorial</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 VISUAL DIRECTION -->
+      <section class="qna-section" id="sec-2" data-sec="2">
+        <div class="qna-section-head">
+          <div>
+            <p class="eyebrow">SECTION 02</p>
+            <h2>Visual Direction &amp; Portrait</h2>
+          </div>
+          <span class="qna-badge" data-badge="2">Optional</span>
+        </div>
+
+        <div class="qna-grid">
+          <div class="qna-field">
+            <span class="qna-label">2.1 Color palette direction</span>
+            <div class="pills">
+              <label class="pill"><input type="radio" name="theme" value="Keep Dark Emerald (#07100d)"> Keep Dark Emerald (#07100d)</label>
+              <label class="pill"><input type="radio" name="theme" value="Switch to Warm Light (#f8f8f3)"> Switch to Warm Light (#f8f8f3)</label>
+              <label class="pill"><input type="radio" name="theme" value="Add Dark / Light Toggle"> Add Dark / Light Toggle</label>
+            </div>
+          </div>
+
+          <div class="qna-field">
+            <span class="qna-label">2.2 Where should your portrait appear?</span>
+            <div class="pills">
+              <label class="pill"><input type="radio" name="portrait_place" value="Home + About (current)"> Home + About (current)</label>
+              <label class="pill"><input type="radio" name="portrait_place" value="About page only (keep J/ on Home)"> About only (J/ on Home)</label>
+              <label class="pill"><input type="radio" name="portrait_place" value="Home hero only"> Home hero only</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="qna-grid">
+          <div class="qna-field">
+            <span class="qna-label">2.3 Portrait photo treatment</span>
+            <div class="pills">
+              <label class="pill"><input type="radio" name="portrait_style" value="Keep framed studio photo"> Keep framed studio photo</label>
+              <label class="pill"><input type="radio" name="portrait_style" value="Dark background cutout / blend"> Dark background cutout / blend</label>
+              <label class="pill"><input type="radio" name="portrait_style" value="B&W editorial"> B&amp;W editorial</label>
+            </div>
+          </div>
+
+          <div class="qna-field">
+            <label class="qna-label" for="brand-note">2.4 Brand wordmark ("jargon.") or layout preferences</label>
+            <input type="text" id="brand-note" name="brand_note" placeholder="Keep 'jargon.' or specify changes (e.g., tagline, fonts, spacing)">
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 HERO -->
+      <section class="qna-section" id="sec-3" data-sec="3">
+        <div class="qna-section-head">
+          <div>
+            <p class="eyebrow">SECTION 03</p>
+            <h2>Hero &amp; Positioning</h2>
+          </div>
+          <span class="qna-badge" data-badge="3">Optional</span>
+        </div>
+
+        <div class="qna-grid">
+          <div class="qna-field">
+            <label class="qna-label" for="hero-headline">3.1 Main Hero Headline</label>
+            <p class="qna-hint">Current: "Journey to become an Engineer."</p>
+            <input type="text" id="hero-headline" name="hero_headline" placeholder="Keep current or write a new headline">
+          </div>
+          <div class="qna-field">
+            <label class="qna-label" for="year-level">3.2 Year Level &amp; Expected Graduation (PUP Manila)</label>
+            <p class="qna-hint">Current meta: "BSECE STUDENT / PUP MANILA"</p>
+            <input type="text" id="year-level" name="year_level" placeholder="e.g., 2nd Year BSECE · Expected 2029">
+          </div>
+        </div>
+
+        <div class="qna-field">
+          <label class="qna-label" for="hero-subtitle">3.3 Hero Subtitle / Lead Statement</label>
+          <p class="qna-hint">Current: "Learning through circuits. Building for people. Exploring the space between engineering and design."</p>
+          <textarea id="hero-subtitle" name="hero_subtitle" placeholder="Leave blank to keep current, or paste your revised 1–2 sentence intro"></textarea>
+        </div>
+
+        <div class="qna-field">
+          <span class="qna-label">3.4 Availability Badge</span>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="availability" value="Open to internships"> Open to internships</label>
+            <label class="pill"><input type="radio" name="availability" value="Open to freelance web/design"> Open to freelance</label>
+            <label class="pill"><input type="radio" name="availability" value="Open to internships & collaboration"> Internships &amp; collaboration</label>
+            <label class="pill"><input type="radio" name="availability" value="None (no badge)"> None</label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 PROJECTS -->
+      <section class="qna-section" id="sec-4" data-sec="4">
+        <div class="qna-section-head">
+          <div>
+            <p class="eyebrow">SECTION 04</p>
+            <h2>Projects &amp; Proof</h2>
+          </div>
+          <span class="qna-badge" data-badge="4">Optional</span>
+        </div>
+
+        <div class="proj-box">
+          <h3>BUSINA <small>WEB DEVELOPMENT / MOBILITY · 2026</small></h3>
+          <div class="qna-grid">
+            <div class="qna-field">
+              <label class="qna-label" for="busina-home">Feature on Home?</label>
+              <select id="busina-home" name="busina_home">
+                <option value="">Keep current (Yes)</option>
+                <option value="Yes">Yes — feature on Home</option>
+                <option value="No">No — keep on Projects page only</option>
+              </select>
+            </div>
+            <div class="qna-field">
+              <label class="qna-label" for="busina-links">Live URL / GitHub Repo</label>
+              <input type="text" id="busina-links" name="busina_links" placeholder="https://... · github.com/...">
+            </div>
+          </div>
+          <div class="qna-field">
+            <label class="qna-label" for="busina-proof">Real screenshots/photos available &amp; extra outcomes</label>
+            <input type="text" id="busina-proof" name="busina_proof" placeholder="e.g., Demo UI screenshots, SPARKFEST pitch photo, verified metrics">
+          </div>
+        </div>
+
+        <div class="proj-box">
+          <h3>AM Receiver <small>ELECTRONICS / PCB DESIGN · 2026</small></h3>
+          <div class="qna-grid">
+            <div class="qna-field">
+              <label class="qna-label" for="receiver-home">Feature on Home?</label>
+              <select id="receiver-home" name="receiver_home">
+                <option value="">Keep current (Yes)</option>
+                <option value="Yes">Yes — feature on Home</option>
+                <option value="No">No — keep on Projects page only</option>
+              </select>
+            </div>
+            <div class="qna-field">
+              <label class="qna-label" for="receiver-links">Docs / Schematic / Repo URL (if any)</label>
+              <input type="text" id="receiver-links" name="receiver_links" placeholder="Optional link or EDA tool used (KiCad / EasyEDA)">
+            </div>
+          </div>
+          <div class="qna-field">
+            <label class="qna-label" for="receiver-proof">Real PCB renders, schematic, enclosure, or bench test photos</label>
+            <input type="text" id="receiver-proof" name="receiver_proof" placeholder="e.g., Have KiCad 3D render, breadboard test video, current status">
+          </div>
+        </div>
+
+        <div class="proj-box">
+          <h3>GabayNegosyo <small>WEB DEVELOPMENT / CLIENT PROJECT · 2026</small></h3>
+          <div class="qna-grid">
+            <div class="qna-field">
+              <label class="qna-label" for="gabay-home">Feature on Home?</label>
+              <select id="gabay-home" name="gabay_home">
+                <option value="">Keep current (Yes)</option>
+                <option value="Yes">Yes — feature on Home</option>
+                <option value="No">No — keep on Projects page only</option>
+              </select>
+            </div>
+            <div class="qna-field">
+              <label class="qna-label" for="gabay-links">Live Vercel URL / GitHub Repo</label>
+              <input type="text" id="gabay-links" name="gabay_links" placeholder="https://... · github.com/...">
+            </div>
+          </div>
+          <div class="qna-field">
+            <label class="qna-label" for="gabay-proof">Screenshots available &amp; client scope notes</label>
+            <input type="text" id="gabay-proof" name="gabay_proof" placeholder="e.g., Checklist screen, form flow, can publish screenshots?">
+          </div>
+        </div>
+
+        <div class="proj-box">
+          <h3>RelAI <small>PERSONAL EXPLORATION / AUTOMATION · IN DEVELOPMENT</small></h3>
+          <div class="qna-grid">
+            <div class="qna-field">
+              <label class="qna-label" for="relai-home">Show on Projects page / Home?</label>
+              <select id="relai-home" name="relai_home">
+                <option value="">Keep current (Projects only)</option>
+                <option value="Projects page only">Projects page only</option>
+                <option value="Feature on Home">Feature on Home</option>
+                <option value="Hide until further built">Hide until further built</option>
+              </select>
+            </div>
+            <div class="qna-field">
+              <label class="qna-label" for="relai-links">Current status or repo link</label>
+              <input type="text" id="relai-links" name="relai_links" placeholder="e.g., Architecture notes, Python prototype, GitHub link">
+            </div>
+          </div>
+        </div>
+
+        <div class="qna-grid">
+          <div class="qna-field">
+            <label class="qna-label" for="new-projects">4.5 New Projects to Add</label>
+            <p class="qna-hint">Include title, year, category (Hardware / Software), your exact role, and stack.</p>
+            <textarea id="new-projects" name="new_projects" placeholder="e.g., WageWise PH — 2026 — Web App — Role, stack, link"></textarea>
+          </div>
+          <div class="qna-field">
+            <label class="qna-label" for="design-items">4.6 Logo &amp; Visual Design Work (currently empty filter)</label>
+            <p class="qna-hint">List logos, posters, brand studies, or UI mockups you want under "Logo &amp; Visual Design".</p>
+            <textarea id="design-items" name="design_items" placeholder="e.g., Project/org logos, publication layouts, Canva/Figma work"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 SKILLS -->
+      <section class="qna-section" id="sec-5" data-sec="5">
+        <div class="qna-section-head">
+          <div>
+            <p class="eyebrow">SECTION 05</p>
+            <h2>Skills &amp; Toolchain</h2>
+          </div>
+          <span class="qna-badge" data-badge="5">Optional</span>
+        </div>
+
+        <div class="note-box">
+          Following your portfolio rules: <strong>no arbitrary skill percentages or progress bars</strong> — only verified tools and capabilities tied to real work.
+        </div>
+
+        <div class="qna-field">
+          <span class="qna-label">5.1 Electronics, Hardware &amp; EDA Tools</span>
+          <div class="pills">
+            <label class="pill"><input type="checkbox" name="skills_hw" value="KiCad"> KiCad</label>
+            <label class="pill"><input type="checkbox" name="skills_hw" value="EasyEDA"> EasyEDA</label>
+            <label class="pill"><input type="checkbox" name="skills_hw" value="LTspice"> LTspice</label>
+            <label class="pill"><input type="checkbox" name="skills_hw" value="Multisim"> Multisim</label>
+            <label class="pill"><input type="checkbox" name="skills_hw" value="Breadboarding & Oscilloscope"> Breadboarding &amp; Oscilloscope</label>
+            <label class="pill"><input type="checkbox" name="skills_hw" value="Soldering & Prototyping"> Soldering &amp; Prototyping</label>
+            <label class="pill"><input type="checkbox" name="skills_hw" value="Arduino"> Arduino</label>
+            <label class="pill"><input type="checkbox" name="skills_hw" value="ESP32"> ESP32</label>
+          </div>
+        </div>
+
+        <div class="qna-field">
+          <span class="qna-label">5.2 Web &amp; Software Stack</span>
+          <div class="pills">
+            <label class="pill"><input type="checkbox" name="skills_sw" value="HTML / CSS / JS"> HTML / CSS / JS</label>
+            <label class="pill"><input type="checkbox" name="skills_sw" value="React"> React</label>
+            <label class="pill"><input type="checkbox" name="skills_sw" value="Next.js"> Next.js</label>
+            <label class="pill"><input type="checkbox" name="skills_sw" value="TypeScript"> TypeScript</label>
+            <label class="pill"><input type="checkbox" name="skills_sw" value="Python"> Python</label>
+            <label class="pill"><input type="checkbox" name="skills_sw" value="Supabase"> Supabase</label>
+            <label class="pill"><input type="checkbox" name="skills_sw" value="Git & GitHub"> Git &amp; GitHub</label>
+            <label class="pill"><input type="checkbox" name="skills_sw" value="Node.js"> Node.js</label>
+          </div>
+        </div>
+
+        <div class="qna-field">
+          <span class="qna-label">5.3 Visual Design &amp; Communication</span>
+          <div class="pills">
+            <label class="pill"><input type="checkbox" name="skills_design" value="Figma"> Figma</label>
+            <label class="pill"><input type="checkbox" name="skills_design" value="Canva"> Canva</label>
+            <label class="pill"><input type="checkbox" name="skills_design" value="Adobe Illustrator"> Adobe Illustrator</label>
+            <label class="pill"><input type="checkbox" name="skills_design" value="Technical Writing"> Technical Writing</label>
+            <label class="pill"><input type="checkbox" name="skills_design" value="Campus Journalism & Editing"> Campus Journalism &amp; Editing</label>
+          </div>
+        </div>
+
+        <div class="qna-field">
+          <label class="qna-label" for="skills-custom">5.4 Additional tools, lab equipment, or software to list</label>
+          <input type="text" id="skills-custom" name="skills_custom" placeholder="e.g., MATLAB, C/C++, Fusion 360, Tailwind CSS, Vercel">
+        </div>
+      </section>
+
+      <!-- 06 ABOUT & JOURNEY -->
+      <section class="qna-section" id="sec-6" data-sec="6">
+        <div class="qna-section-head">
+          <div>
+            <p class="eyebrow">SECTION 06</p>
+            <h2>About, Organizations &amp; Journey</h2>
+          </div>
+          <span class="qna-badge" data-badge="6">Optional</span>
+        </div>
+
+        <div class="qna-grid">
+          <div class="qna-field">
+            <label class="qna-label" for="org-wired">6.1 PUP Wired (role &amp; active dates)</label>
+            <input type="text" id="org-wired" name="org_wired" placeholder="Current: Hardware specialist — add dates or refine">
+          </div>
+          <div class="qna-field">
+            <label class="qna-label" for="org-gdg">6.2 GDG PUP (role &amp; active dates)</label>
+            <input type="text" id="org-gdg" name="org_gdg" placeholder="Current: IoT learning & developer community — add role/dates">
+          </div>
+          <div class="qna-field">
+            <label class="qna-label" for="org-ecess">6.3 ECESS GEARTech (role &amp; active dates)</label>
+            <input type="text" id="org-ecess" name="org_ecess" placeholder="Current: Engineering collaboration — add role/dates">
+          </div>
+          <div class="qna-field">
+            <label class="qna-label" for="org-journ">6.4 Campus Journalism (Ang Sitio / The Hamlet)</label>
+            <input type="text" id="org-journ" name="org_journ" placeholder="e.g., Patnugot ng Balita, 2023–2025 — anything to expand?">
+          </div>
+        </div>
+
+        <div class="qna-grid">
+          <div class="qna-field">
+            <label class="qna-label" for="interests">6.5 Personal interests outside engineering (optional)</label>
+            <input type="text" id="interests" name="interests" placeholder="e.g., Photography, music, reading, graphic design">
+          </div>
+          <div class="qna-field">
+            <label class="qna-label" for="journey-new">6.6 New Journey milestones to add</label>
+            <textarea id="journey-new" name="journey_new" placeholder="Period · Title · Short description"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 CREDENTIALS, RESUME & CONTACT -->
+      <section class="qna-section" id="sec-7" data-sec="7">
+        <div class="qna-section-head">
+          <div>
+            <p class="eyebrow">SECTION 07</p>
+            <h2>Credentials, Résumé &amp; Contact</h2>
+          </div>
+          <span class="qna-badge" data-badge="7">Optional</span>
+        </div>
+
+        <div class="qna-grid">
+          <div class="qna-field">
+            <label class="qna-label" for="certs-new">7.1 Certificates or Awards to add</label>
+            <p class="qna-hint">The Certificates tab is currently empty. List any files or items to publish (and remember Excel <code>Status = Verified</code> &amp; <code>Show on site = Yes</code>).</p>
+            <textarea id="certs-new" name="certs_new" placeholder="Title · Issuer · Date · File name or verification link"></textarea>
+          </div>
+          <div class="qna-field">
+            <span class="qna-label">7.2 Seminar display depth</span>
+            <p class="qna-hint">Currently 8 seminars show title, organizer, and preview thumbnail.</p>
+            <div class="pills">
+              <label class="pill"><input type="radio" name="seminar_depth" value="Keep compact preview cards"> Keep compact preview cards</label>
+              <label class="pill"><input type="radio" name="seminar_depth" value="Add 1-line takeaways & topic tags"> Add 1-line takeaways &amp; topic tags</label>
+            </div>
+            <div class="qna-field" style="margin-top:14px">
+              <span class="qna-label">7.3 Résumé / CV visibility</span>
+              <div class="pills">
+                <label class="pill"><input type="radio" name="resume" value="Publish PDF download"> Publish PDF download</label>
+                <label class="pill"><input type="radio" name="resume" value="Available on request"> Available on request</label>
+                <label class="pill"><input type="radio" name="resume" value="Not yet"> Not yet</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="qna-grid">
+          <div class="qna-field">
+            <label class="qna-label" for="contact-email">7.4 Public Email Address</label>
+            <input type="email" id="contact-email" name="contact_email" placeholder="you@example.com">
+          </div>
+          <div class="qna-field">
+            <label class="qna-label" for="contact-github">7.5 GitHub Profile URL</label>
+            <input type="url" id="contact-github" name="contact_github" placeholder="https://github.com/username">
+          </div>
+          <div class="qna-field">
+            <label class="qna-label" for="contact-linkedin">7.6 LinkedIn Profile URL</label>
+            <input type="url" id="contact-linkedin" name="contact_linkedin" placeholder="https://linkedin.com/in/username">
+          </div>
+          <div class="qna-field">
+            <label class="qna-label" for="contact-other">7.7 Other Public Links &amp; City/Location</label>
+            <input type="text" id="contact-other" name="contact_other" placeholder="e.g., Behance / Facebook / Metro Manila, PH">
+          </div>
+        </div>
+
+        <div class="qna-field">
+          <span class="qna-label">7.8 Contact page style</span>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="contact_style" value="Direct links only (email + socials)"> Direct links only (email + socials)</label>
+            <label class="pill"><input type="radio" name="contact_style" value="Direct links + working contact form"> Direct links + working contact form</label>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <section class="output-wrap" id="export-preview">
+      <div class="section-head" style="margin-bottom:14px">
+        <div>
+          <p class="eyebrow">DECISION BRIEF EXPORT</p>
+          <h2>Generated Markdown Brief</h2>
+        </div>
+        <span class="qna-hint" id="copy-feedback">Updates when you click Preview, Copy, or Download.</span>
+      </div>
+      <textarea id="md-output" readonly aria-label="Generated Markdown brief"></textarea>
+    </section>
+  </main>
+
+  <div class="export-bar" role="region" aria-label="Form actions">
+    <div class="export-status">
+      <span id="progress-text">0 / 7 sections started</span>
+      <small>Auto-saved locally in browser storage</small>
+    </div>
+    <div class="export-actions">
+      <button type="button" class="btn-ghost" id="btn-preview">Preview Markdown</button>
+      <button type="button" class="btn-primary" id="btn-copy">Copy Markdown</button>
+      <button type="button" class="btn-ghost" id="btn-download">Download .md</button>
+      <button type="button" class="btn-ghost btn-danger" id="btn-clear">Clear Form</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'jargon_qna_v1';
+      const form = document.getElementById('qna-form');
+      const output = document.getElementById('md-output');
+      const progressEl = document.getElementById('progress-text');
+      const feedback = document.getElementById('copy-feedback');
+
+      const getFormState = () => {
+        const data = {};
+        const fd = new FormData(form);
+        for (const [k, v] of fd.entries()) {
+          if (k in data) {
+            data[k] = Array.isArray(data[k]) ? [...data[k], v] : [data[k], v];
+          } else {
+            data[k] = v;
+          }
+        }
+        for (const cb of form.querySelectorAll('input[type="checkbox"]')) {
+          if (cb.checked && !Array.isArray(data[cb.name])) {
+            data[cb.name] = data[cb.name] ? [data[cb.name]] : [];
+          }
+        }
+        return data;
+      };
+
+      const saveState = () => {
+        const state = getFormState();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateProgress();
+      };
+
+      const loadState = () => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const state = JSON.parse(raw);
+          for (const el of form.elements) {
+            if (!el.name || !(el.name in state)) continue;
+            const val = state[el.name];
+            if (el.type === 'checkbox') {
+              el.checked = Array.isArray(val) ? val.includes(el.value) : val === el.value;
+            } else if (el.type === 'radio') {
+              el.checked = val === el.value;
+            } else {
+              el.value = typeof val === 'string' ? val : '';
+            }
+          }
+        } catch (err) {
+          console.warn('Could not restore saved Q&A state:', err);
+        }
+      };
+
+      const sectionHasAnswer = (secEl) => {
+        for (const el of secEl.querySelectorAll('input, textarea, select')) {
+          if (el.type === 'radio' || el.type === 'checkbox') {
+            if (el.checked) return true;
+          } else if (el.value.trim() !== '') {
+            return true;
+          }
+        }
+        return false;
+      };
+
+      const updateProgress = () => {
+        const sections = [...form.querySelectorAll('.qna-section')];
+        let done = 0;
+        sections.forEach((sec) => {
+          const id = sec.dataset.sec;
+          const badge = sec.querySelector(`[data-badge="${id}"]`);
+          const active = sectionHasAnswer(sec);
+          if (active) done += 1;
+          if (badge) {
+            badge.textContent = active ? 'Answered' : 'Optional';
+            badge.classList.toggle('done', active);
+          }
+        });
+        progressEl.textContent = `${done} / ${sections.length} sections started`;
+      };
+
+      const val = (s, key) => {
+        const v = s[key];
+        if (Array.isArray(v)) return v.length ? v.join(', ') : '_Keep default / not specified_';
+        return v && String(v).trim() ? String(v).trim() : '_Keep default / not specified_';
+      };
+
+      const buildMarkdown = () => {
+        const s = getFormState();
+        const lines = [
+          '# Jargon Portfolio — Content & Direction Decisions',
+          `Generated: ${new Date().toISOString().slice(0, 10)}`,
+          '',
+          '## 01 / Strategy & Audience',
+          `- **Primary visitor goal:** ${val(s, 'goal')}`,
+          `- **Target roles:** ${val(s, 'target_roles')}`,
+          `- **Tone:** ${val(s, 'tone')}`,
+          '',
+          '## 02 / Visual Direction & Portrait',
+          `- **Color palette:** ${val(s, 'theme')}`,
+          `- **Portrait placement:** ${val(s, 'portrait_place')}`,
+          `- **Portrait treatment:** ${val(s, 'portrait_style')}`,
+          `- **Brand / layout notes:** ${val(s, 'brand_note')}`,
+          '',
+          '## 03 / Hero & Positioning',
+          `- **Headline:** ${val(s, 'hero_headline')}`,
+          `- **Year level & graduation:** ${val(s, 'year_level')}`,
+          `- **Subtitle / lead:** ${val(s, 'hero_subtitle')}`,
+          `- **Availability badge:** ${val(s, 'availability')}`,
+          '',
+          '## 04 / Projects & Proof',
+          `- **BUSINA:** Home=${val(s, 'busina_home')} | Links=${val(s, 'busina_links')} | Proof=${val(s, 'busina_proof')}`,
+          `- **AM Receiver:** Home=${val(s, 'receiver_home')} | Links=${val(s, 'receiver_links')} | Proof=${val(s, 'receiver_proof')}`,
+          `- **GabayNegosyo:** Home=${val(s, 'gabay_home')} | Links=${val(s, 'gabay_links')} | Proof=${val(s, 'gabay_proof')}`,
+          `- **RelAI:** Visibility=${val(s, 'relai_home')} | Notes/Links=${val(s, 'relai_links')}`,
+          `- **New projects to add:** ${val(s, 'new_projects')}`,
+          `- **Logo & visual design items:** ${val(s, 'design_items')}`,
+          '',
+          '## 05 / Skills & Toolchain',
+          `- **Electronics & EDA:** ${val(s, 'skills_hw')}`,
+          `- **Web & Software:** ${val(s, 'skills_sw')}`,
+          `- **Visual & Communication:** ${val(s, 'skills_design')}`,
+          `- **Additional tools:** ${val(s, 'skills_custom')}`,
+          '',
+          '## 06 / About, Organizations & Journey',
+          `- **PUP Wired:** ${val(s, 'org_wired')}`,
+          `- **GDG PUP:** ${val(s, 'org_gdg')}`,
+          `- **ECESS GEARTech:** ${val(s, 'org_ecess')}`,
+          `- **Campus Journalism:** ${val(s, 'org_journ')}`,
+          `- **Personal interests:** ${val(s, 'interests')}`,
+          `- **New journey milestones:** ${val(s, 'journey_new')}`,
+          '',
+          '## 07 / Credentials, Résumé & Contact',
+          `- **Certificates / awards to add:** ${val(s, 'certs_new')}`,
+          `- **Seminar display depth:** ${val(s, 'seminar_depth')}`,
+          `- **Résumé / CV visibility:** ${val(s, 'resume')}`,
+          `- **Email:** ${val(s, 'contact_email')}`,
+          `- **GitHub:** ${val(s, 'contact_github')}`,
+          `- **LinkedIn:** ${val(s, 'contact_linkedin')}`,
+          `- **Other links & location:** ${val(s, 'contact_other')}`,
+          `- **Contact page style:** ${val(s, 'contact_style')}`
+        ];
+        return lines.join('\n');
+      };
+
+      const renderMarkdown = () => {
+        output.value = buildMarkdown();
+      };
+
+      document.getElementById('btn-preview').addEventListener('click', () => {
+        renderMarkdown();
+        document.getElementById('export-preview').scrollIntoView({ behavior: 'smooth' });
+        feedback.textContent = 'Markdown preview updated.';
+      });
+
+      document.getElementById('btn-copy').addEventListener('click', async () => {
+        renderMarkdown();
+        try {
+          await navigator.clipboard.writeText(output.value);
+          feedback.textContent = 'Copied Markdown brief to clipboard.';
+        } catch {
+          output.select();
+          document.execCommand('copy');
+          feedback.textContent = 'Selected Markdown brief — press Ctrl+C if needed.';
+        }
+      });
+
+      document.getElementById('btn-download').addEventListener('click', () => {
+        renderMarkdown();
+        const blob = new Blob([output.value], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'jargon-website-decisions.md';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        feedback.textContent = 'Downloaded jargon-website-decisions.md.';
+      });
+
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        if (!window.confirm('Clear all saved answers in this Q&A form?')) return;
+        form.reset();
+        localStorage.removeItem(STORAGE_KEY);
+        updateProgress();
+        renderMarkdown();
+        feedback.textContent = 'Form cleared.';
+      });
+
+      form.addEventListener('input', saveState);
+      form.addEventListener('change', saveState);
+
+      loadState();
+      updateProgress();
+      renderMarkdown();
+    })();
+  </script>
+</body>
+</html>
