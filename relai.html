@@ -1,1 +1,144 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Projects · Jargon: Jhon Rey D. Oquendo</title><meta name="description" content="Jhon Rey D. Oquendo — Journey to Become an Engineer. Electronics, web development, and visual design."><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#07100d"><link rel="stylesheet" href="style.css"></head><body data-project="relai"><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="index.html">jargon<span>.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="index.html" >Home</a><a href="about.html" >About</a><a href="projects.html" aria-current="page">Projects</a><a href="skills.html" >Skills</a><a href="journey.html" >Journey</a><a href="credentials.html" >Credentials</a><a href="achievements.html" >Achievements</a><a href="contact.html" >Contact</a></nav></header><main id="main"><div class="case"><a class="inline" href="projects.html">← All projects</a><p class="eyebrow" id="case-category"></p><h1 id="case-title"></h1><div id="case-body"></div></div></main><footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics · Development · Design</span><a href="contact.html">Get in touch ↗</a></footer><script src="app.js"></script><script src="cases.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RelAI — Engineering Teardown · Jargon: Jhon Rey D. Oquendo</title>
+  <meta name="description" content="Engineering teardown of RelAI: AI notification and attention platform using Python, FastAPI, Sentence Transformers cosine deduplication, and SQLite.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#07100d">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-project="relai">
+  <a class="skip" href="#main">Skip to content</a>
+  <header><a class="brand" href="index.html">jargon<span>.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" aria-current="page">Projects</a><a href="skills.html">Skills</a><a href="dispatches.html">Dispatches</a><a href="journey.html">Journey</a><a href="credentials.html">Credentials</a><a href="achievements.html">Achievements</a><a href="contact.html">Contact</a><a href="resume.html" class="nav-cv">CV</a></nav></header>
+  <main id="main">
+    <div class="case">
+      <a class="inline" href="projects.html">← All projects</a>
+      <p class="eyebrow" id="case-category">04 / AI CORE · SOFTWARE IN DEVELOPMENT</p>
+      <h1 id="case-title">RelAI</h1>
+
+      <div class="spec-grid" aria-label="Project specifications">
+        <div><span>Category</span><strong>AI Core / Software in Development</strong></div>
+        <div><span>Status</span><strong>Building (Dedup &amp; categorization pipelines done; adapters next)</strong></div>
+        <div><span>My Role</span><strong>System Architect &amp; Backend / AI Pipeline Developer</strong></div>
+        <div><span>Core Stack</span><strong>Python, FastAPI, Sentence Transformers, SQLite</strong></div>
+        <div><span>Evidence Basis</span><strong>Public repository (github.com/jhonristh/RelAI-Unified_Inbox) &amp; pipeline implementation</strong></div>
+      </div>
+
+      <h2>Problem &amp; Engineering Constraints</h2>
+      <p>Engineering teams and students receive the same operational events across multiple disconnected channels—CI build alerts in email, repository pings, chat reminders, and issue trackers—turning a single incident into half a dozen competing notifications. Exact string matching fails to catch cross-source duplicates when each platform formats the same event with different prefixes, timestamps, and boilerplate.</p>
+      <p>RelAI ("Less noise. More signal.") tackles attention fragmentation by normalizing incoming notifications into a single FastAPI service, embedding message payloads with Sentence Transformers for cross-source semantic deduplication, categorizing events by priority, and persisting unified threads in local SQLite for natural-language operations. Core categorization and semantic deduplication pipelines are completed; external platform source adapters are the next milestone.</p>
+
+      <div class="diagram-frame">
+        <p class="eyebrow">AI PIPELINE // CROSS-SOURCE DEDUPLICATION &amp; CATEGORIZATION</p>
+        <svg viewBox="0 0 720 210" width="100%" role="img" aria-label="RelAI pipeline diagram from Multi-source alerts through FastAPI ingest, Sentence Transformers cosine deduplication and categorization, and SQLite storage into Unified Inbox">
+          <title>RelAI Attention &amp; Deduplication Architecture</title>
+          <rect x="0" y="0" width="720" height="210" fill="var(--svg-bg)"/>
+          <g stroke="var(--line)" stroke-width="1" opacity="0.45">
+            <line x1="0" y1="52" x2="720" y2="52"/>
+            <line x1="0" y1="105" x2="720" y2="105"/>
+            <line x1="0" y1="158" x2="720" y2="158"/>
+            <line x1="180" y1="0" x2="180" y2="210"/>
+            <line x1="360" y1="0" x2="360" y2="210"/>
+            <line x1="540" y1="0" x2="540" y2="210"/>
+          </g>
+          <g fill="var(--svg-panel)" stroke="var(--green)" stroke-width="1.5">
+            <rect x="18" y="28" width="136" height="44" rx="4"/>
+            <rect x="18" y="83" width="136" height="44" rx="4"/>
+            <rect x="18" y="138" width="136" height="44" rx="4"/>
+            <rect x="196" y="54" width="144" height="102" rx="4"/>
+            <rect x="378" y="54" width="164" height="102" rx="4"/>
+            <rect x="576" y="54" width="126" height="102" rx="4"/>
+          </g>
+          <g fill="none" stroke="var(--green)" stroke-width="1.8" marker-end="url(#relai-arrow)">
+            <defs>
+              <marker id="relai-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L10,5 L0,9 z" fill="var(--green)"/>
+              </marker>
+            </defs>
+            <path d="M154,50 L175,50 L175,88 L192,88"/>
+            <line x1="154" y1="105" x2="192" y2="105"/>
+            <path d="M154,160 L175,160 L175,122 L192,122"/>
+            <line x1="340" y1="105" x2="374" y2="105"/>
+            <line x1="542" y1="105" x2="572" y2="105"/>
+          </g>
+          <g font-family="'DM Mono', monospace" font-size="11" fill="var(--ink)">
+            <text x="86" y="54" text-anchor="middle" font-size="10">ADAPTERS (NEXT)</text>
+            <text x="86" y="109" text-anchor="middle" font-size="10">CHAT / REPO / MAIL</text>
+            <text x="86" y="164" text-anchor="middle" font-size="10">WEBHOOK PAYLOADS</text>
+
+            <text x="268" y="84" text-anchor="middle" fill="var(--green)">FASTAPI INGEST</text>
+            <text x="268" y="106" text-anchor="middle">Schema Normalize</text>
+            <text x="268" y="126" text-anchor="middle" fill="var(--muted)" font-size="10">SQLite Store</text>
+
+            <text x="460" y="84" text-anchor="middle" fill="var(--green)">AI PIPELINE (DONE)</text>
+            <text x="460" y="106" text-anchor="middle">Sentence Transf.</text>
+            <text x="460" y="126" text-anchor="middle" fill="var(--muted)" font-size="10">Cosine Dedup + Class</text>
+
+            <text x="639" y="84" text-anchor="middle" fill="var(--green)">UNIFIED INBOX</text>
+            <text x="639" y="106" text-anchor="middle">Grouped Threads</text>
+            <text x="639" y="126" text-anchor="middle" fill="var(--muted)" font-size="10">NL Operations</text>
+          </g>
+        </svg>
+      </div>
+
+      <h2>Interactive Semantic Deduplication Simulator</h2>
+      <div id="relai-dedup-widget" class="instrument-box">
+        <div class="instrument-head">
+          <span>SEMANTIC ATTENTION &amp; COSINE DEDUPLICATION SIMULATOR</span>
+          <span class="model-badge">INTERACTIVE COSINE DEDUP MODEL</span>
+        </div>
+        <p>Interactive simulator enhances this panel when JavaScript is active: adjust the cosine-similarity threshold <code>τ</code> (0.55–0.95) across normalized semantic vectors to observe how duplicate cross-channel alerts collapse into unified inbox threads versus distinct noise items.</p>
+      </div>
+
+      <h2>Architecture &amp; Status Matrix</h2>
+      <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Subsystem</th>
+              <th>Design Target / Attention Principle</th>
+              <th>Implemented Architecture &amp; Current Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Categorization Engine</td>
+              <td>Separate urgent operational signals from low-priority updates automatically</td>
+              <td>Core categorization pipeline implemented in Python</td>
+            </tr>
+            <tr>
+              <td>Semantic Deduplication</td>
+              <td>Merge cross-source alerts describing the same underlying event via embedding similarity</td>
+              <td>Sentence Transformers cosine deduplication pipeline completed</td>
+            </tr>
+            <tr>
+              <td>API &amp; Local Persistence</td>
+              <td>Fast, self-contained backend supporting natural-language inbox operations</td>
+              <td>FastAPI service and SQLite storage structured in repository</td>
+            </tr>
+            <tr>
+              <td>External Connectors</td>
+              <td>Ingest live notifications from external messaging, code, and mail tools</td>
+              <td>Next build phase (source adapters queued after core pipeline verification)</td>
+            </tr>
+          </tbody>
+      </table>
+
+      <aside class="callout-debug">
+        <p class="eyebrow">ENGINEERING TRADE-OFF &amp; FAILURE-MODE DESIGN</p>
+        <h3>Cosine Threshold Tuning: False Merges vs. Missed Duplicates</h3>
+        <p>Deduplication thresholds sit on an asymmetric risk curve. Setting the cosine similarity cutoff too low aggressively merges distinct incidents that merely share infrastructure vocabulary (e.g., two separate deployment warnings on different services), hiding a real failure inside an unrelated thread. Setting the threshold too high preserves noisy duplicates whenever platforms reword timestamps or subject lines. RelAI decouples embedding vector generation from threshold policy and retains source event references inside SQLite, ensuring grouped notifications remain inspectable rather than silently discarded.</p>
+      </aside>
+
+      <div class="card-links">
+        <a class="button" href="https://github.com/jhonristh/RelAI-Unified_Inbox" target="_blank" rel="noopener">View repository ↗</a>
+        <a class="inline" href="dispatches.html#dispatch-03">Read Dispatch 03: Signal-to-Noise in Software →</a>
+      </div>
+    </div>
+  </main>
+  <footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics · Development · Design</span><a href="contact.html">Get in touch ↗</a></footer>
+  <script src="app.js"></script>
+  <script src="instruments.js" defer></script>
+</body>
+</html>

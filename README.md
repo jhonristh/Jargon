@@ -37,10 +37,19 @@ Every later `git push` redeploys automatically. Run the Excel build script befor
 
 `vercel.json` adds basic security headers. `.vercelignore` keeps `tools/` (including the Excel file) off the public site.
 
-## 4. Editing elsewhere
-- `index.html`, `about.html`, `projects.html`, `skills.html`: edit the HTML directly.
-- `cases.js`: project descriptions (BUSINA, AM Receiver, GabayNegosyo, RelAI).
-- `style.css`: colors, typography, layout. `app.js`: menu, filters, tabs.
+## 4. Site Architecture & Editing
+- **Core pages:** `index.html`, `about.html`, `projects.html`, `skills.html`, `journey.html`, `credentials.html`, `achievements.html`, `contact.html`.
+- **Static engineering teardowns:** `busina.html`, `receiver.html`, `gabay.html`, `relai.html`, and `tekken.html` contain full static HTML teardowns, phosphor SVG signal/architecture diagrams, spec matrices, and failure-mode callouts (`cases.js` is retained only as a 2-line migration stub).
+- **Engineering Dispatches & 1-Page CV:** `dispatches.html` hosts technical field notes bridging campus journalism with ECE engineering; `resume.html` provides a 1-page printable black-on-white Engineering Datasheet CV (`window.print()`).
+- **Interactive instruments (`instruments.js`):** Progressively enhances `#jan-os-console` (LEO pass & Doppler model on `index.html`), `#am-scope-widget` & `#am-pcb-layers` (`receiver.html`), `#tekken-packet-widget` (`tekken.html`), and `#relai-dedup-widget` (`relai.html`). All widgets fall back cleanly to static content without JavaScript.
+- **Engineering UI Themes (`?theme=<id>` & `Alt+1..5`):** Switch live via the header Theme Switcher Dock, `?theme=apollo|tektronix|openmct|pcb|broadsheet`, `Alt+1`–`Alt+5`, or `theme <id>` in the `#jan-os-console` CLI (`localStorage('jargon-theme')`, defaulting to `apollo`).
+- **Dual View Mode (`Editorial | Datasheet`):** Toggle via the header control or query parameter (`?view=datasheet` / `?view=editorial`), persisted in `localStorage('jargon-view')`.
+- **Styling & core UI (`style.css`, `app.js`):** Colors, dual-mode typography, print stylesheet, responsive menu, category filters, tab keyboard navigation, lightbox dialog, and `[data-copy]` clipboard actions.
 - Do not hand-edit text between `<!--NAME:START-->` and `<!--NAME:END-->` markers; the Excel build overwrites it.
+
+## 5. Verification
+Run the site integrity check before committing or deploying:
+
+    python tools/verify_site.py        (Windows: py tools/verify_site.py)
 
 Google Fonts loads online; system fonts are the fallback offline.

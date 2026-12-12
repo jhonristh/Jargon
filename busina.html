@@ -1,1 +1,137 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Projects · Jargon: Jhon Rey D. Oquendo</title><meta name="description" content="Jhon Rey D. Oquendo — Journey to Become an Engineer. Electronics, web development, and visual design."><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#07100d"><link rel="stylesheet" href="style.css"></head><body data-project="busina"><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="index.html">jargon<span>.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="index.html" >Home</a><a href="about.html" >About</a><a href="projects.html" aria-current="page">Projects</a><a href="skills.html" >Skills</a><a href="journey.html" >Journey</a><a href="credentials.html" >Credentials</a><a href="achievements.html" >Achievements</a><a href="contact.html" >Contact</a></nav></header><main id="main"><div class="case"><a class="inline" href="projects.html">← All projects</a><p class="eyebrow" id="case-category"></p><h1 id="case-title"></h1><div id="case-body"></div></div></main><footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics · Development · Design</span><a href="contact.html">Get in touch ↗</a></footer><script src="app.js"></script><script src="cases.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BUSINA — Engineering Teardown · Jargon: Jhon Rey D. Oquendo</title>
+  <meta name="description" content="Engineering teardown of BUSINA: Cubao–Quiapo jeepney fleet intelligence PWA built with React, Vite, and Workbox for GDG PUP SPARKFEST 2026.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#07100d">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-project="busina">
+  <a class="skip" href="#main">Skip to content</a>
+  <header><a class="brand" href="index.html">jargon<span>.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" aria-current="page">Projects</a><a href="skills.html">Skills</a><a href="dispatches.html">Dispatches</a><a href="journey.html">Journey</a><a href="credentials.html">Credentials</a><a href="achievements.html">Achievements</a><a href="contact.html">Contact</a><a href="resume.html" class="nav-cv">CV</a></nav></header>
+  <main id="main">
+    <div class="case">
+      <a class="inline" href="projects.html">← All projects</a>
+      <p class="eyebrow" id="case-category">01 / SOFTWARE · MOBILITY PWA</p>
+      <h1 id="case-title">BUSINA</h1>
+
+      <div class="spec-grid" aria-label="Project specifications">
+        <div><span>Category</span><strong>Software / Mobility PWA</strong></div>
+        <div><span>Status</span><strong>Active (Landing page &amp; PWA infrastructure; 2nd Runner-Up · SPARKFEST 2026)</strong></div>
+        <div><span>My Role</span><strong>Frontend Lead &amp; PWA Developer (Team ALT F4)</strong></div>
+        <div><span>Core Stack</span><strong>React, Vite, Workbox (Frontend); Express, Socket.IO, Firestore, MQTT (Team stack)</strong></div>
+        <div><span>Evidence Basis</span><strong>Live deployment (busina-one.vercel.app) &amp; GDG PUP SPARKFEST 2026 recognition</strong></div>
+      </div>
+
+      <h2>Problem &amp; Engineering Constraints</h2>
+      <p>Public jeepney commuting along high-density Metro Manila corridors such as Cubao–Quiapo lacks reliable arrival visibility, route occupancy context, and operator-level fleet coordination. Riders waiting along congested stops have no lightweight way to verify approaching units, while operators lack a unified view of active vehicles across the route.</p>
+      <p>Built by Team ALT F4 for GDG PUP’s SPARKFEST 2026—where the project placed 2nd Runner-Up—BUSINA targeted two distinct user surfaces inside one installable Progressive Web App: a fast commuter interface offering both spatial map and low-bandwidth list views for the Cubao–Quiapo corridor, and an operator dashboard designed around real-time vehicle state. As Frontend Lead and PWA Developer, my responsibility was architecting the client shell, route views, and Workbox caching behavior so the application stays responsive under intermittent mobile cellular coverage rather than shipping a fragile single-page prototype.</p>
+
+      <div class="diagram-frame">
+        <p class="eyebrow">SYSTEM TOPOLOGY // COMMUTER PWA &amp; TELEMETRY FLOW</p>
+        <svg viewBox="0 0 720 220" width="100%" role="img" aria-label="BUSINA system topology diagram showing Cubao-Quiapo telemetry pipeline into Workbox PWA commuter and operator views">
+          <title>BUSINA Fleet Intelligence Architecture</title>
+          <rect x="0" y="0" width="720" height="220" fill="var(--svg-bg)"/>
+          <g stroke="var(--line)" stroke-width="1" opacity="0.45">
+            <line x1="0" y1="55" x2="720" y2="55"/>
+            <line x1="0" y1="110" x2="720" y2="110"/>
+            <line x1="0" y1="165" x2="720" y2="165"/>
+            <line x1="180" y1="0" x2="180" y2="220"/>
+            <line x1="360" y1="0" x2="360" y2="220"/>
+            <line x1="540" y1="0" x2="540" y2="220"/>
+          </g>
+          <g fill="var(--svg-panel)" stroke="var(--green)" stroke-width="1.5">
+            <rect x="24" y="66" width="144" height="88" rx="4"/>
+            <rect x="208" y="66" width="150" height="88" rx="4"/>
+            <rect x="398" y="24" width="136" height="72" rx="4"/>
+            <rect x="398" y="124" width="136" height="72" rx="4"/>
+            <rect x="572" y="66" width="124" height="88" rx="4"/>
+          </g>
+          <g fill="none" stroke="var(--green)" stroke-width="1.8" marker-end="url(#busina-arrow)">
+            <defs>
+              <marker id="busina-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L10,5 L0,9 z" fill="var(--green)"/>
+              </marker>
+            </defs>
+            <line x1="168" y1="110" x2="204" y2="110"/>
+            <path d="M358,95 L378,95 L378,60 L394,60"/>
+            <path d="M358,125 L378,125 L378,160 L394,160"/>
+            <path d="M534,60 L554,60 L554,95 L568,95"/>
+            <path d="M534,160 L554,160 L554,125 L568,125"/>
+          </g>
+          <g font-family="'DM Mono', monospace" font-size="11" fill="var(--ink)">
+            <text x="96" y="96" text-anchor="middle" fill="var(--green)">TEAM BACKEND</text>
+            <text x="96" y="114" text-anchor="middle">MQTT / Socket.IO</text>
+            <text x="96" y="132" text-anchor="middle" fill="var(--muted)" font-size="10">Express + Firestore</text>
+
+            <text x="283" y="96" text-anchor="middle" fill="var(--green)">WORKBOX PWA SHELL</text>
+            <text x="283" y="114" text-anchor="middle">React + Vite</text>
+            <text x="283" y="132" text-anchor="middle" fill="var(--muted)" font-size="10">Precache + Fallback</text>
+
+            <text x="466" y="52" text-anchor="middle" fill="var(--green)">COMMUTER VIEW</text>
+            <text x="466" y="70" text-anchor="middle">Map &amp; List Mode</text>
+            <text x="466" y="84" text-anchor="middle" fill="var(--muted)" font-size="9">Cubao–Quiapo</text>
+
+            <text x="466" y="152" text-anchor="middle" fill="var(--green)">OPERATOR VIEW</text>
+            <text x="466" y="170" text-anchor="middle">Fleet Dashboard</text>
+            <text x="466" y="184" text-anchor="middle" fill="var(--muted)" font-size="9">Unit Status</text>
+
+            <text x="634" y="100" text-anchor="middle" fill="var(--green)">DEPLOYED</text>
+            <text x="634" y="118" text-anchor="middle">Vercel Edge</text>
+            <text x="634" y="136" text-anchor="middle" fill="var(--muted)" font-size="9">Active Landing/PWA</text>
+          </g>
+        </svg>
+      </div>
+
+      <h2>Architecture &amp; Status Matrix</h2>
+      <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Subsystem</th>
+              <th>Design Target / Architectural Intent</th>
+              <th>Implemented Architecture &amp; Current Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Client Shell &amp; Offline Layer</td>
+              <td>Installable mobile-first PWA resilient to tunnel and cellular dead zones</td>
+              <td>Implemented with React, Vite, and Workbox service worker infrastructure; active on Vercel</td>
+            </tr>
+            <tr>
+              <td>Commuter Experience</td>
+              <td>Rapid corridor status along Cubao–Quiapo via map or low-data list view</td>
+              <td>Frontend views and navigation structure built for SPARKFEST MVP; landing &amp; PWA shell live</td>
+            </tr>
+            <tr>
+              <td>Operator Dashboard</td>
+              <td>Unified fleet overview for route supervision and unit tracking</td>
+              <td>MVP interface designed for team telemetry integration</td>
+            </tr>
+            <tr>
+              <td>Realtime Telemetry Pipe</td>
+              <td>Low-latency vehicle updates from edge hardware to connected clients</td>
+              <td>Team backend architecture targets Express, Socket.IO, Firestore, and MQTT</td>
+            </tr>
+          </tbody>
+      </table>
+
+      <aside class="callout-debug">
+        <p class="eyebrow">ENGINEERING TRADE-OFF &amp; FAILURE-MODE DESIGN</p>
+        <h3>Map-Heavy Rendering vs. Low-Bandwidth Commuter Reliability</h3>
+        <p>A real-time transit map is the intuitive centerpiece for a hackathon demo, yet interactive map tiles are the first component to stall on congested commuter cellular connections or entry-level Android phones. Instead of coupling the entire experience to live map tile streaming, the frontend separates the application shell from live map rendering through Workbox precaching and pairs the map view with a structured text/list view of Cubao–Quiapo route state. The trade-off is maintaining two synchronized view representations in React, which buys graceful degradation: when live telemetry or tile requests lag, the cached PWA shell still boots deterministically instead of leaving a commuter staring at a blank white viewport.</p>
+      </aside>
+
+      <div class="card-links">
+        <a class="button" href="https://busina-one.vercel.app/" target="_blank" rel="noopener">Open live site ↗</a>
+        <a class="inline" href="dispatches.html#dispatch-03">Read Dispatch 03: Service-Worker Resilience →</a>
+      </div>
+    </div>
+  </main>
+  <footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics · Development · Design</span><a href="contact.html">Get in touch ↗</a></footer>
+  <script src="app.js"></script>
+</body>
+</html>

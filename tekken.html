@@ -1,1 +1,135 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arduino-Powered Tekken Controller · Jargon: Jhon Rey D. Oquendo</title><meta name="description" content="Jhon Rey D. Oquendo — Journey to Become an Engineer. Electronics, web development, and visual design."><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#07100d"><link rel="stylesheet" href="style.css"></head><body data-project="tekken"><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="index.html">jargon<span>.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="index.html" >Home</a><a href="about.html" >About</a><a href="projects.html" aria-current="page">Projects</a><a href="skills.html" >Skills</a><a href="journey.html" >Journey</a><a href="credentials.html" >Credentials</a><a href="achievements.html" >Achievements</a><a href="contact.html" >Contact</a></nav></header><main id="main"><div class="case"><a class="inline" href="projects.html">← All projects</a><p class="eyebrow" id="case-category"></p><h1 id="case-title"></h1><div id="case-body"></div></div></main><footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics · Development · Design</span><a href="contact.html">Get in touch ↗</a></footer><script src="app.js"></script><script src="cases.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Arduino-Powered Tekken Controller — Engineering Teardown · Jargon: Jhon Rey D. Oquendo</title>
+  <meta name="description" content="Engineering teardown of the Arduino-Powered Tekken Controller: bitwise serial encoding, INPUT_PULLUP hardware wiring, timeout safety, and Python bridge for PPSSPP.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#07100d">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-project="tekken">
+  <a class="skip" href="#main">Skip to content</a>
+  <header><a class="brand" href="index.html">jargon<span>.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" aria-current="page">Projects</a><a href="skills.html">Skills</a><a href="dispatches.html">Dispatches</a><a href="journey.html">Journey</a><a href="credentials.html">Credentials</a><a href="achievements.html">Achievements</a><a href="contact.html">Contact</a><a href="resume.html" class="nav-cv">CV</a></nav></header>
+  <main id="main">
+    <div class="case">
+      <a class="inline" href="projects.html">← All projects</a>
+      <p class="eyebrow" id="case-category">05 / HARDWARE &amp; EMBEDDED · PROTOTYPE</p>
+      <h1 id="case-title">Arduino-Powered Tekken Controller</h1>
+
+      <div class="spec-grid" aria-label="Project specifications">
+        <div><span>Category</span><strong>Hardware &amp; Embedded / Prototype</strong></div>
+        <div><span>Status</span><strong>Functional Prototype (Tested with PPSSPP &amp; Tekken)</strong></div>
+        <div><span>My Role</span><strong>Hardware Wiring, Firmware &amp; Python Serial Bridge Developer</strong></div>
+        <div><span>Core Stack</span><strong>Arduino Uno, Arduino C++, USB Serial, Python, PPSSPP</strong></div>
+        <div><span>Evidence Basis</span><strong>Tested physical prototype &amp; private repository (github.com/jhonristh/Tekken)</strong></div>
+      </div>
+
+      <h2>Problem &amp; Engineering Constraints</h2>
+      <p>Playing a fighting game like Tekken on the PPSSPP emulator demands zero-confusion simultaneous inputs: diagonal joystick tilts paired with multi-button attack combinations, shoulder triggers, and quick emulator utility triggers (Start, Select, Menu, Quick-Save, Quick-Load). Standard Arduino Uno boards lack native USB HID keyboard descriptors without reflashing the USB-to-serial chip, and naive ASCII string printing over serial wastes bandwidth and introduces parsing jitter.</p>
+      <p>To solve this deterministically on stock Arduino Uno hardware, the controller uses internal <code>INPUT_PULLUP</code> resistors on discrete button lines alongside analog X/Y joystick thresholding for 8-direction movement. The firmware packs all active control states into compact bitwise frames over USB serial, where a host Python bridge decodes transitions, tracks held keys across frames, and enforces an automatic key-release watchdog if the serial link stalls.</p>
+
+      <div class="diagram-frame">
+        <p class="eyebrow">EMBEDDED PIPELINE // INPUT ACQUISITION TO EMULATOR KEY EVENTS</p>
+        <svg viewBox="0 0 720 205" width="100%" role="img" aria-label="Tekken controller embedded pipeline from Analog Joystick and Pull-Up Buttons through Arduino Uno bitwise encoder and USB serial to Python bridge and PPSSPP">
+          <title>Arduino Tekken Controller Signal Pipeline</title>
+          <rect x="0" y="0" width="720" height="205" fill="var(--svg-bg)"/>
+          <g stroke="var(--line)" stroke-width="1" opacity="0.45">
+            <line x1="0" y1="50" x2="720" y2="50"/>
+            <line x1="0" y1="102" x2="720" y2="102"/>
+            <line x1="0" y1="154" x2="720" y2="154"/>
+            <line x1="180" y1="0" x2="180" y2="205"/>
+            <line x1="360" y1="0" x2="360" y2="205"/>
+            <line x1="540" y1="0" x2="540" y2="205"/>
+          </g>
+          <g fill="var(--svg-panel)" stroke="var(--green)" stroke-width="1.5">
+            <rect x="18" y="54" width="150" height="96" rx="4"/>
+            <rect x="198" y="54" width="154" height="96" rx="4"/>
+            <rect x="382" y="54" width="160" height="96" rx="4"/>
+            <rect x="572" y="54" width="130" height="96" rx="4"/>
+          </g>
+          <g fill="none" stroke="var(--green)" stroke-width="1.8" marker-end="url(#tek-arrow)">
+            <defs>
+              <marker id="tek-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L10,5 L0,9 z" fill="var(--green)"/>
+              </marker>
+            </defs>
+            <line x1="168" y1="102" x2="194" y2="102"/>
+            <line x1="352" y1="102" x2="378" y2="102"/>
+            <line x1="542" y1="102" x2="568" y2="102"/>
+          </g>
+          <g font-family="'DM Mono', monospace" font-size="11" fill="var(--ink)">
+            <text x="93" y="82" text-anchor="middle" fill="var(--green)">PHYSICAL CONTROLS</text>
+            <text x="93" y="102" text-anchor="middle">Stick + Buttons</text>
+            <text x="93" y="120" text-anchor="middle" fill="var(--muted)" font-size="9">8-Dir + Pull-Up I/O</text>
+
+            <text x="275" y="82" text-anchor="middle" fill="var(--green)">ARDUINO UNO</text>
+            <text x="275" y="102" text-anchor="middle">Bitwise Encoder</text>
+            <text x="275" y="120" text-anchor="middle" fill="var(--muted)" font-size="9">Active-Low Pack</text>
+
+            <text x="462" y="82" text-anchor="middle" fill="var(--green)">PYTHON BRIDGE</text>
+            <text x="462" y="102" text-anchor="middle">USB Serial Parser</text>
+            <text x="462" y="120" text-anchor="middle" fill="var(--muted)" font-size="9">Diff + Timeout Release</text>
+
+            <text x="637" y="82" text-anchor="middle" fill="var(--green)">TARGET HOST</text>
+            <text x="637" y="102" text-anchor="middle">PPSSPP Emulator</text>
+            <text x="637" y="120" text-anchor="middle" fill="var(--muted)" font-size="9">Tekken Inputs</text>
+          </g>
+        </svg>
+      </div>
+
+      <h2>Interactive Bitwise Serial Protocol Scope</h2>
+      <div id="tekken-packet-widget" class="instrument-box">
+        <div class="instrument-head">
+          <span>BITWISE SERIAL CONTROLLER &amp; PROTOCOL SCOPE</span>
+          <span class="model-badge">INTERACTIVE PROTOCOL MODEL</span>
+        </div>
+        <p>Interactive protocol simulator enhances this mount when JavaScript is active: test 8-direction stick combinations plus Square, Triangle, Circle, Cross, L1, R1, Start, and Select to inspect live 16-bit bit-packing, active-low <code>INPUT_PULLUP</code> voltage states, <code>0xAA &lt;HI&gt; &lt;LO&gt; &lt;XOR_CRC&gt;</code> framing, and watchdog timeout auto-release.</p>
+      </div>
+
+      <h2>Architecture &amp; Status Matrix</h2>
+      <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Subsystem</th>
+              <th>Design Target / Embedded Requirement</th>
+              <th>Implemented Architecture &amp; Current Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Hardware Acquisition</td>
+              <td>Simultaneous 8-direction stick + 4 attacks, L/R, Start/Select, Menu, Save/Load</td>
+              <td>Arduino Uno analog + digital pins configured with internal <code>INPUT_PULLUP</code> resistors</td>
+            </tr>
+            <tr>
+              <td>Serial Encoding</td>
+              <td>Compact fixed-width state packets free of multi-key ghosting or string parsing lag</td>
+              <td>Bitwise state encoding over USB serial; tested live in Tekken on PPSSPP</td>
+            </tr>
+            <tr>
+              <td>Host Safety &amp; Bridge</td>
+              <td>Accurate held-button tracking and clean release on cable unplug or stall</td>
+              <td>Python serial listener tracks active key states and releases all keys after serial timeout</td>
+            </tr>
+          </tbody>
+      </table>
+
+      <aside class="callout-debug">
+        <p class="eyebrow">ENGINEERING TRADE-OFF &amp; FAILURE-MODE DESIGN</p>
+        <h3>Bitwise State Snapshots vs. Edge-Only Key Events</h3>
+        <p>Sending only "button down" and "button up" edge packets over UART creates a classic ghost-latch failure mode: if a single byte drops or the USB cable shifts mid-combo, the host emulator never receives the key-up event and locks the fighter into continuous movement or guard. Packing the complete control state as a continuous bitwise snapshot—paired with a host-side serial timeout watchdog in Python—trades slightly higher per-frame bit density for self-healing recovery. The very next clean frame corrects any missed edge, and losing the serial heartbeat automatically releases every held key.</p>
+      </aside>
+
+      <div class="card-links">
+        <a class="button" href="https://github.com/jhonristh/Tekken" target="_blank" rel="noopener">Repository (private) ↗</a>
+        <a class="inline" href="dispatches.html#dispatch-02">Read Dispatch 02: Deterministic Input Framing →</a>
+      </div>
+    </div>
+  </main>
+  <footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics · Development · Design</span><a href="contact.html">Get in touch ↗</a></footer>
+  <script src="app.js"></script>
+  <script src="instruments.js" defer></script>
+</body>
+</html>

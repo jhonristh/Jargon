@@ -1,1 +1,198 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Projects · Jargon: Jhon Rey D. Oquendo</title><meta name="description" content="Jhon Rey D. Oquendo — Journey to Become an Engineer. Electronics, web development, and visual design."><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#07100d"><link rel="stylesheet" href="style.css"></head><body data-project="receiver"><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="index.html">jargon<span>.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="index.html" >Home</a><a href="about.html" >About</a><a href="projects.html" aria-current="page">Projects</a><a href="skills.html" >Skills</a><a href="journey.html" >Journey</a><a href="credentials.html" >Credentials</a><a href="achievements.html" >Achievements</a><a href="contact.html" >Contact</a></nav></header><main id="main"><div class="case"><a class="inline" href="projects.html">← All projects</a><p class="eyebrow" id="case-category"></p><h1 id="case-title"></h1><div id="case-body"></div></div></main><footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics · Development · Design</span><a href="contact.html">Get in touch ↗</a></footer><script src="app.js"></script><script src="cases.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AM Receiver — Engineering Teardown · Jargon: Jhon Rey D. Oquendo</title>
+  <meta name="description" content="Engineering teardown of the AM Receiver project: LC tuning, 1N34A germanium envelope detection, LM386 amplification, SIMetrix simulation, and KiCad PCB routing.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#07100d">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-project="receiver">
+  <a class="skip" href="#main">Skip to content</a>
+  <header><a class="brand" href="index.html">jargon<span>.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" aria-current="page">Projects</a><a href="skills.html">Skills</a><a href="dispatches.html">Dispatches</a><a href="journey.html">Journey</a><a href="credentials.html">Credentials</a><a href="achievements.html">Achievements</a><a href="contact.html">Contact</a><a href="resume.html" class="nav-cv">CV</a></nav></header>
+  <main id="main">
+    <div class="case">
+      <a class="inline" href="projects.html">← All projects</a>
+      <p class="eyebrow" id="case-category">02 / HARDWARE · ACADEMIC PROJECT</p>
+      <h1 id="case-title">AM Receiver</h1>
+
+      <div class="spec-grid" aria-label="Project specifications">
+        <div><span>Category</span><strong>Hardware / Academic RF &amp; PCB Design</strong></div>
+        <div><span>Status</span><strong>In Progress — Demodulator PCB at Routing Stage</strong></div>
+        <div><span>My Role</span><strong>PCB Designer (Footprints, board layout &amp; enclosure coordination)</strong></div>
+        <div><span>Core Stack</span><strong>SIMetrix, KiCad, Breadboard, 1N34A Diode, LM386 Amplifier</strong></div>
+        <div><span>Evidence Basis</span><strong>SIMetrix simulation, breadboard prototyping, KiCad PCB layout in routing</strong></div>
+      </div>
+
+      <h2>Problem &amp; Engineering Constraints</h2>
+      <p>Building a functional AM broadcast receiver from discrete analog stages requires preserving microvolt-to-millivolt RF signals through selective tuning, demodulating the audio envelope without clipping weak stations below a diode threshold, and driving a speaker cleanly without parasitic feedback or ground-loop oscillation.</p>
+      <p>The architecture follows a classic four-stage signal path: a tuned LC resonant tank selects the carrier frequency, a 1N34A germanium diode extracts the low-frequency modulation envelope, and an LM386 low-voltage audio power amplifier boosts the recovered audio to speaker level. My work focuses on PCB design—translating the verified schematic into physical KiCad footprints and trace routing while coordinating board dimensions, mounting clearances, and connector placement with the physical enclosure. Simulated in SIMetrix and prototyped on a solderless breadboard, the demodulator PCB is currently at the routing stage alongside tuning behavior and audio output checks prior to final validation.</p>
+
+      <div class="diagram-frame">
+        <p class="eyebrow">SIGNAL CHAIN // FOUR-STAGE AM DEMODULATION PATH</p>
+        <svg viewBox="0 0 720 205" width="100%" role="img" aria-label="AM Receiver signal chain diagram: Antenna and Tuned LC Circuit to 1N34A Envelope Detector to LM386 Audio Amplifier to Speaker">
+          <title>AM Receiver Signal Path Block Diagram</title>
+          <rect x="0" y="0" width="720" height="205" fill="var(--svg-bg)"/>
+          <g stroke="var(--line)" stroke-width="1" opacity="0.45">
+            <line x1="0" y1="50" x2="720" y2="50"/>
+            <line x1="0" y1="102" x2="720" y2="102"/>
+            <line x1="0" y1="154" x2="720" y2="154"/>
+            <line x1="180" y1="0" x2="180" y2="205"/>
+            <line x1="360" y1="0" x2="360" y2="205"/>
+            <line x1="540" y1="0" x2="540" y2="205"/>
+          </g>
+          <g fill="var(--svg-panel)" stroke="var(--green)" stroke-width="1.5">
+            <rect x="20" y="56" width="146" height="92" rx="4"/>
+            <rect x="200" y="56" width="150" height="92" rx="4"/>
+            <rect x="384" y="56" width="150" height="92" rx="4"/>
+            <rect x="568" y="56" width="132" height="92" rx="4"/>
+          </g>
+          <g fill="none" stroke="var(--green)" stroke-width="1.8" marker-end="url(#rx-arrow)">
+            <defs>
+              <marker id="rx-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L10,5 L0,9 z" fill="var(--green)"/>
+              </marker>
+            </defs>
+            <line x1="166" y1="102" x2="196" y2="102"/>
+            <line x1="350" y1="102" x2="380" y2="102"/>
+            <line x1="534" y1="102" x2="564" y2="102"/>
+          </g>
+          <g font-family="'DM Mono', monospace" font-size="11" fill="var(--ink)">
+            <text x="93" y="83" text-anchor="middle" fill="var(--green)">TP1 / TP2 · RF TANK</text>
+            <text x="93" y="103" text-anchor="middle">Tuned LC Circuit</text>
+            <text x="93" y="122" text-anchor="middle" fill="var(--muted)" font-size="10">f0 = 1 / 2π√(LC)</text>
+
+            <text x="275" y="83" text-anchor="middle" fill="var(--green)">TP3 · DETECTOR</text>
+            <text x="275" y="103" text-anchor="middle">1N34A Envelope</text>
+            <text x="275" y="122" text-anchor="middle" fill="var(--muted)" font-size="10">Ge Vf ≈ 0.3 V + RC</text>
+
+            <text x="459" y="83" text-anchor="middle" fill="var(--green)">TP4 · GAIN STAGE</text>
+            <text x="459" y="103" text-anchor="middle">LM386 Amplifier</text>
+            <text x="459" y="122" text-anchor="middle" fill="var(--muted)" font-size="10">AF Gain &amp; Coupling</text>
+
+            <text x="634" y="83" text-anchor="middle" fill="var(--green)">TRANSDUCER</text>
+            <text x="634" y="103" text-anchor="middle">Speaker Output</text>
+            <text x="634" y="122" text-anchor="middle" fill="var(--muted)" font-size="10">8 Ω Acoustic Load</text>
+          </g>
+        </svg>
+      </div>
+
+      <h2>Interactive Signal-Chain Oscilloscope (Theoretical Model)</h2>
+      <div id="am-scope-widget" class="instrument-box">
+        <div class="instrument-head">
+          <span>AM RECEIVER SIGNAL-CHAIN OSCILLOSCOPE</span>
+          <span class="model-badge">MATHEMATICAL / SIGNAL MODEL</span>
+        </div>
+        <p>Interactive oscilloscope enhances this container when JavaScript is enabled: tune capacitance <code>C</code> (30–365 pF against a 240 µH loopstick), vary modulation index <code>m</code>, compare 1N34A germanium (0.3 V) vs. 1N4148 silicon (0.7 V) detector clipping, and probe TP1–TP4. No measured bench telemetry is claimed here—all waveforms reflect theoretical circuit equations.</p>
+      </div>
+
+      <h2>Conceptual PCB Layer Stackup &amp; Routing Inspector</h2>
+      <p>The conceptual layout diagram below illustrates how the RF tank, envelope detector, and LM386 audio stage separate copper return paths and silkscreen references inside the enclosure envelope. <em>Note: This illustration is conceptual and does not represent the final fabrication Gerber files.</em></p>
+
+      <div id="am-pcb-layers" class="layer-toggles" role="group" aria-label="Toggle conceptual PCB layers">
+        <label><input type="checkbox" data-toggle-layer="f-cu" checked> F.Cu (Top Signal)</label>
+        <label><input type="checkbox" data-toggle-layer="b-cu" checked> B.Cu (Ground Plane)</label>
+        <label><input type="checkbox" data-toggle-layer="f-silks" checked> F.SilkS (Designators)</label>
+        <label><input type="checkbox" data-toggle-layer="components" checked> Components</label>
+        <label><input type="checkbox" data-toggle-layer="signal" checked> Signal Flow</label>
+      </div>
+
+      <div class="diagram-frame">
+        <p class="eyebrow">CONCEPTUAL PCB ROUTING // LAYER INSPECTOR (NOT FINAL FABRICATION GERBER)</p>
+        <svg viewBox="0 0 720 300" width="100%" role="img" aria-label="Conceptual multi-layer PCB routing diagram for AM Receiver showing top copper, bottom ground plane, silkscreen, components, and signal flow">
+          <title>Conceptual AM Receiver Multi-Layer PCB Routing</title>
+          <rect x="0" y="0" width="720" height="300" fill="#07100d"/>
+          <rect x="44" y="24" width="632" height="252" rx="10" fill="#0c2016" stroke="#407652" stroke-width="2"/>
+          <circle cx="64" cy="44" r="6" fill="#07100d" stroke="#d7e888" stroke-width="2"/>
+          <circle cx="656" cy="44" r="6" fill="#07100d" stroke="#d7e888" stroke-width="2"/>
+          <circle cx="64" cy="256" r="6" fill="#07100d" stroke="#d7e888" stroke-width="2"/>
+          <circle cx="656" cy="256" r="6" fill="#07100d" stroke="#d7e888" stroke-width="2"/>
+
+          <g data-layer="b-cu" opacity="0.35">
+            <rect x="64" y="38" width="592" height="224" rx="4" fill="#133d28" stroke="#3b9e64" stroke-dasharray="6 4" stroke-width="1"/>
+            <text x="644" y="252" text-anchor="end" font-family="'DM Mono', monospace" font-size="9" fill="#8cf5b3">B.Cu STAR GROUND POUR (CONCEPTUAL)</text>
+          </g>
+
+          <g data-layer="f-cu" fill="none" stroke="#d7e888" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M108,108 L156,108 L156,136 L220,136"/>
+            <path d="M220,164 L276,164 L276,144 L322,144"/>
+            <path d="M378,144 L418,144 L418,128 L448,128"/>
+            <path d="M524,148 L570,148 L570,118 L608,118"/>
+            <path d="M524,174 L584,174 L584,196 L608,196" stroke="#8cf5b3" stroke-width="2.2"/>
+          </g>
+
+          <g data-layer="components">
+            <rect x="86" y="88" width="44" height="84" rx="3" fill="#102218" stroke="#8cf5b3" stroke-width="1.5"/>
+            <circle cx="198" cy="150" r="24" fill="#102218" stroke="#8cf5b3" stroke-width="1.5"/>
+            <rect x="316" y="132" width="66" height="24" rx="2" fill="#102218" stroke="#d7e888" stroke-width="1.5"/>
+            <rect x="444" y="106" width="84" height="88" rx="4" fill="#09150f" stroke="#8cf5b3" stroke-width="1.8"/>
+            <rect x="606" y="96" width="38" height="114" rx="3" fill="#102218" stroke="#8cf5b3" stroke-width="1.5"/>
+            <circle cx="290" cy="206" r="13" fill="#102218" stroke="#9bb7a2" stroke-width="1.5"/>
+            <circle cx="394" cy="206" r="15" fill="#102218" stroke="#9bb7a2" stroke-width="1.5"/>
+          </g>
+
+          <g data-layer="f-silks" font-family="'DM Mono', monospace" font-size="10" fill="#e5f5e9">
+            <text x="108" y="79" text-anchor="middle">L1 LOOPSTICK</text>
+            <text x="198" y="118" text-anchor="middle">C1 TUNING</text>
+            <text x="349" y="124" text-anchor="middle">D1 1N34A</text>
+            <text x="486" y="98" text-anchor="middle">U1 LM386</text>
+            <text x="486" y="154" text-anchor="middle" fill="#8cf5b3">PIN 1-8</text>
+            <text x="290" y="232" text-anchor="middle" fill="#9bb7a2">C_ENV</text>
+            <text x="394" y="234" text-anchor="middle" fill="#9bb7a2">C_COUPLE</text>
+            <text x="625" y="88" text-anchor="middle">J2 SPK</text>
+          </g>
+
+          <g data-layer="signal" fill="none" stroke="#8cf5b3" stroke-width="1.8" stroke-dasharray="5 4">
+            <path d="M108,130 L198,150 L349,144 L486,150 L625,150"/>
+            <text x="360" y="58" text-anchor="middle" font-family="'DM Mono', monospace" font-size="10" fill="#8cf5b3" stroke="none">RF FRONT-END  ───▶  ENVELOPE DETECTOR  ───▶  AF POWER STAGE</text>
+          </g>
+        </svg>
+      </div>
+
+      <h2>Architecture &amp; Status Matrix</h2>
+      <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Stage</th>
+              <th>Design Target / Theoretical Principle</th>
+              <th>Implemented Architecture &amp; Current Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>RF Tuning Tank</td>
+              <td>Parallel LC resonance across AM band using f₀ = 1 / (2π√(LC))</td>
+              <td>Verified in SIMetrix and breadboard tuning exercises; footprint placed for routing</td>
+            </tr>
+            <tr>
+              <td>Envelope Detector</td>
+              <td>Low forward-voltage diode (1N34A, Vf ≈ 0.3 V) preserves weak modulated carriers</td>
+              <td>1N34A detector + RC smoothing network mapped into KiCad schematic &amp; routing stage</td>
+            </tr>
+            <tr>
+              <td>Audio Power Stage</td>
+              <td>LM386 drives speaker load cleanly without RF feedback into input pins</td>
+              <td>Schematic modeled; PCB routing and enclosure fit checks underway prior to validation</td>
+            </tr>
+          </tbody>
+      </table>
+
+      <aside class="callout-debug">
+        <p class="eyebrow">ENGINEERING TRADE-OFF &amp; FAILURE-MODE DESIGN</p>
+        <h3>Germanium Threshold Sensitivity vs. Breadboard Stray Capacitance</h3>
+        <p>Standard silicon diodes (1N4148, Vf ≈ 0.7 V) clip low-amplitude AM broadcasts before rectification occurs, whereas a 1N34A germanium diode (Vf ≈ 0.3 V) recovers weak envelopes without external DC bias. However, moving an unshielded RF tank and high-gain LM386 amplifier onto a solderless breadboard introduces stray rail-to-rail capacitance and long jumper inductance that can destabilize tuning and induce motorboating oscillation. Transitioning to a compact KiCad PCB with shortened signal traces, local decoupling, and enclosure-matched mounting is designed to eliminate breadboard parasitics before final hardware validation.</p>
+      </aside>
+
+      <div class="card-links">
+        <a class="inline" href="dispatches.html#dispatch-01">Read Dispatch 01: 1N34A Forward-Voltage Physics →</a>
+        <a class="inline" href="projects.html">Return to project index →</a>
+      </div>
+    </div>
+  </main>
+  <footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics · Development · Design</span><a href="contact.html">Get in touch ↗</a></footer>
+  <script src="app.js"></script>
+  <script src="instruments.js" defer></script>
+</body>
+</html>

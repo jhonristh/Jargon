@@ -2,3 +2,6 @@
 .DS_Store
 ~$*.xlsx
 __pycache__/
+assets/certificates/*.pdf
+tmp/
+tools/desktop.ini
