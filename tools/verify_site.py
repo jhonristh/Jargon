@@ -31,7 +31,7 @@ CASE_STUDY_PAGES = [
 ]
 
 INSTRUMENT_MOUNTS = {
-    "index.html": ["jan-os-console"],
+    "index.html": ["jan-os-console", "ascii-starship-stage", "ascii-ship-canvas"],
     "receiver.html": ["am-scope-widget", "am-pcb-layers"],
     "tekken.html": ["tekken-packet-widget"],
     "relai.html": ["relai-dedup-widget"],
@@ -39,6 +39,8 @@ INSTRUMENT_MOUNTS = {
 
 EXPECTED_MOUNT_IDS = [
     "jan-os-console",
+    "ascii-starship-stage",
+    "ascii-ship-canvas",
     "am-scope-widget",
     "am-pcb-layers",
     "tekken-packet-widget",
@@ -315,6 +317,14 @@ def check_thematic_svgs() -> None:
             )
 
 
+def check_roamer() -> None:
+    """Ensure autonomous ASCII roamer hooks exist in app.js and style.css."""
+    app_text = (ROOT / "app.js").read_text(encoding="utf-8")
+    css_text = (ROOT / "style.css").read_text(encoding="utf-8")
+    assert "ascii-roamer" in app_text, "app.js: missing ascii-roamer"
+    assert ".ascii-roamer" in css_text, "style.css: missing .ascii-roamer"
+
+
 def check_privacy_ignores() -> None:
     """Ensure .gitignore and .vercelignore exclude certificate PDFs and tmp/."""
     required_entries = ("assets/certificates/*.pdf", "tmp/")
@@ -333,6 +343,7 @@ def main() -> int:
     check_homepage_payload()
     check_themes()
     check_thematic_svgs()
+    check_roamer()
     check_privacy_ignores()
     print("ALL CHECKS PASSED")
     return 0

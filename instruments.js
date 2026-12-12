@@ -1556,12 +1556,771 @@
     renderClusters();
   }
 
+  /* =========================================================================
+     5. #ascii-starship-stage — Interactive 3D ASCII Spacecraft (CSM-JAN01)
+     ========================================================================= */
+  function initAsciiStarship() {
+    const stageEl = document.getElementById('ascii-starship-stage');
+    const canvas = document.getElementById('ascii-ship-canvas');
+    if (!stageEl || !canvas || stageEl.dataset.enhanced === '1') return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    stageEl.dataset.enhanced = '1';
+
+    const fallbackEl = document.getElementById('ascii-ship-fallback');
+    if (fallbackEl) fallbackEl.hidden = true;
+
+    const modeEl = document.getElementById('ship-val-mode');
+    const pitchEl = document.getElementById('ship-gauge-pitch');
+    const yawEl = document.getElementById('ship-gauge-yaw');
+    const rollEl = document.getElementById('ship-gauge-roll');
+    const thrustEl = document.getElementById('ship-gauge-thrust');
+    const velEl = document.getElementById('ship-val-vel');
+
+    const btnBurn = document.getElementById('ship-btn-burn');
+    const btnExplode = document.getElementById('ship-btn-explode');
+    const btnCharset = document.getElementById('ship-btn-charset');
+    const btnCopy = document.getElementById('ship-btn-copy');
+
+    const COLS = 76;
+    const ROWS = 34;
+    const LOGICAL_W = Number(canvas.getAttribute('width')) || 560;
+    const LOGICAL_H = Number(canvas.getAttribute('height')) || 420;
+
+    const SHADED_RAMP = [' ', '.', ':', '-', '=', '+', '*', '#', '%', '@'];
+    const BLUEPRINT_RAMP = [' ', '·', '.', ':', '-', '+', '/', '|', '#', '@'];
+
+    // Build ~952-point 3D parametric multi-stage spacecraft (longitudinal axis = x)
+    const modelPoints = [];
+    const addPt = (x, y, z, nx, ny, nz, stage, role, wx = 0, wy = 0, wz = 0) => {
+      const nLen = Math.hypot(nx, ny, nz) || 1;
+      modelPoints.push({
+        x,
+        y,
+        z,
+        nx: nx / nLen,
+        ny: ny / nLen,
+        nz: nz / nLen,
+        stage,
+        role,
+        wx,
+        wy,
+        wz,
+      });
+    };
+
+    // Stage 0: Command Cone + Docking Probe (~220 pts)
+    for (let i = 0; i < 14; i++) {
+      const t = i / 13;
+      const x = 0.48 + t * 0.96;
+      const r = 0.78 - t * 0.56;
+      for (let j = 0; j < 14; j++) {
+        const a = (j / 14) * Math.PI * 2;
+        const ca = Math.cos(a);
+        const sa = Math.sin(a);
+        addPt(x, r * ca, r * sa, 0.52, ca, sa, 0, i === 13 ? 'beacon' : 'hull');
+      }
+    }
+    for (let j = 0; j < 12; j++) {
+      const a = (j / 12) * Math.PI * 2;
+      addPt(0.46, 0.8 * Math.cos(a), 0.8 * Math.sin(a), 0.15, Math.cos(a), Math.sin(a), 0, 'hull');
+    }
+    for (let k = 0; k < 12; k++) {
+      const x = 1.48 + (k / 11) * 0.58;
+      const r = k === 11 ? 0.08 : 0.04;
+      addPt(x, r, 0, 1, 0.2, 0, 0, k >= 9 ? 'beacon' : 'probe');
+    }
+
+    // Stage 1: Ribbed Cylindrical Service Hull (~260 pts)
+    for (let i = 0; i < 13; i++) {
+      const t = i / 12;
+      const x = -0.94 + t * 1.34;
+      const r = i % 3 === 0 ? 0.81 : 0.76;
+      for (let j = 0; j < 16; j++) {
+        const a = (j / 16) * Math.PI * 2;
+        addPt(x, r * Math.cos(a), r * Math.sin(a), i % 3 === 0 ? 0.12 : 0, Math.cos(a), Math.sin(a), 1, 'hull');
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const x = -0.96 + i * 0.04;
+      for (let j = 0; j < 13; j++) {
+        const a = (j / 13) * Math.PI * 2;
+        const r = 0.28 + (i / 3) * 0.46;
+        addPt(x, r * Math.cos(a), r * Math.sin(a), -1, 0.2 * Math.cos(a), 0.2 * Math.sin(a), 1, 'hull');
+      }
+    }
+
+    // Stage 2: 4x Cruciform Cross-Hatched Solar Array Wings (240 pts)
+    const wingAngles = [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5];
+    wingAngles.forEach((ang) => {
+      const wy = Math.cos(ang);
+      const wz = Math.sin(ang);
+      const ty = -wz;
+      const tz = wy;
+      for (let rIdx = 0; rIdx < 10; rIdx++) {
+        const rad = 0.96 + (rIdx / 9) * 1.58;
+        for (let cIdx = 0; cIdx < 6; cIdx++) {
+          const chord = -0.35 + (cIdx / 5) * 0.7;
+          const x = -0.24 + chord;
+          const y = rad * wy + (cIdx % 2 === 0 ? 0.01 : -0.01) * ty;
+          const z = rad * wz + (cIdx % 2 === 0 ? 0.01 : -0.01) * tz;
+          const isGrid = rIdx % 3 === 0 || cIdx === 0 || cIdx === 5;
+          addPt(x, y, z, 0.3, ty * 0.8 + wy * 0.2, tz * 0.8 + wz * 0.2, 2, isGrid ? 'wing-frame' : 'wing', 0, wy, wz);
+        }
+      }
+    });
+
+    // Stage 3: Parabolic SPS Rocket Engine Bell + 4 RCS Nozzles (~148 pts)
+    for (let i = 0; i < 9; i++) {
+      const t = i / 8;
+      const x = -1.02 - t * 0.82;
+      const r = 0.18 + Math.pow(t, 0.72) * 0.38;
+      for (let j = 0; j < 12; j++) {
+        const a = (j / 12) * Math.PI * 2;
+        addPt(x, r * Math.cos(a), r * Math.sin(a), -0.45, Math.cos(a), Math.sin(a), 3, i === 8 ? 'bell-lip' : 'bell');
+      }
+    }
+    const rcsAngles = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
+    const rcsTips = [];
+    rcsAngles.forEach((ang) => {
+      const cy = 0.86 * Math.cos(ang);
+      const cz = 0.86 * Math.sin(ang);
+      rcsTips.push({ x: 0.18, y: cy * 1.08, z: cz * 1.08, ny: Math.cos(ang), nz: Math.sin(ang) });
+      for (let k = 0; k < 10; k++) {
+        const dx = (k % 2 === 0 ? 0.06 : -0.06);
+        const dr = 0.82 + Math.floor(k / 2) * 0.04;
+        addPt(0.18 + dx, dr * Math.cos(ang), dr * Math.sin(ang), 0.2, Math.cos(ang), Math.sin(ang), 3, 'rcs');
+      }
+    });
+
+    // Stage 4: Tilted Orbital Trajectory Ring (84 pts)
+    for (let k = 0; k < 84; k++) {
+      const a = (k / 84) * Math.PI * 2;
+      const rx = 2.85 * Math.cos(a);
+      const ryFlat = 2.85 * Math.sin(a);
+      const tilt = 0.44;
+      const ry = ryFlat * Math.cos(tilt);
+      const rz = ryFlat * Math.sin(tilt);
+      addPt(rx, ry, rz, 0, Math.sin(tilt), Math.cos(tilt), 4, 'ring');
+    }
+
+    const state = {
+      pitch: 0.36,
+      yaw: -0.58,
+      roll: 0.22,
+      targetCursorPitch: 0,
+      targetCursorYaw: 0,
+      cursorPitch: 0,
+      cursorYaw: 0,
+      velYaw: 0,
+      velPitch: 0,
+      dragging: false,
+      lastPtrX: 0,
+      lastPtrY: 0,
+      explodeTarget: 0,
+      explodeT: 0,
+      blueprint: false,
+      burnUntil: 0,
+      burnShock: 0,
+      isVisible: true,
+      lastGaugeMs: 0,
+      lastFrameBuf: '',
+      time: 0,
+    };
+
+    const zBuf = new Float32Array(COLS * ROWS);
+    const charBuf = new Array(COLS * ROWS);
+    const colorBuf = new Array(COLS * ROWS);
+
+    function clamp(v, lo, hi) {
+      return Math.max(lo, Math.min(hi, v));
+    }
+
+    function readThemePalette() {
+      const cs = getComputedStyle(document.documentElement);
+      return {
+        font: cs.getPropertyValue('--font-mono').trim() || '"DM Mono", monospace',
+        ink: cs.getPropertyValue('--ink').trim() || '#e5f5e9',
+        muted: cs.getPropertyValue('--muted').trim() || '#9bb7a2',
+        green: cs.getPropertyValue('--green').trim() || '#8cf5b3',
+        accent2: cs.getPropertyValue('--accent-2').trim() || '#d7e888',
+        line: cs.getPropertyValue('--line').trim() || '#294533',
+      };
+    }
+
+    function rotateXYZ(x, y, z, rx, ry, rz) {
+      // Roll around X
+      const cx = Math.cos(rx), sx = Math.sin(rx);
+      const y1 = y * cx - z * sx;
+      const z1 = y * sx + z * cx;
+      // Pitch around Z (screen-tilt) then Yaw around Y
+      const cy = Math.cos(ry), sy = Math.sin(ry);
+      const x2 = x * cy + z1 * sy;
+      const z2 = -x * sy + z1 * cy;
+      const cz = Math.cos(rz), sz = Math.sin(rz);
+      const x3 = x2 * cz - y1 * sz;
+      const y3 = x2 * sz + y1 * cz;
+      return [x3, y3, z2];
+    }
+
+    function projectToGrid(wx, wy, wz, cellW, cellH, cssW, cssH) {
+      const camZ = 6.2;
+      const depth = camZ - wz;
+      if (depth <= 0.6) return null;
+      const scale = Math.min(cssW, cssH) * 0.92;
+      const sx = cssW * 0.5 + (wx / depth) * scale;
+      const sy = cssH * 0.5 - (wy / depth) * scale;
+      const col = Math.round(sx / cellW);
+      const row = Math.round(sy / cellH);
+      return { col, row, sx, sy, depthInv: 1 / depth };
+    }
+
+    function plotCell(col, row, depthInv, ch, colr) {
+      if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return;
+      const idx = row * COLS + col;
+      if (depthInv > zBuf[idx]) {
+        zBuf[idx] = depthInv;
+        charBuf[idx] = ch;
+        colorBuf[idx] = colr;
+      }
+    }
+
+    function fmtDeg(rad) {
+      let deg = ((rad * 180) / Math.PI) % 360;
+      if (deg > 180) deg -= 360;
+      if (deg <= -180) deg += 360;
+      if (Math.abs(deg) < 0.05) deg = 0;
+      return `${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`;
+    }
+
+    function updateTelemetryDOM(nowMs, force) {
+      if (!force && nowMs - state.lastGaugeMs < 100) return;
+      state.lastGaugeMs = nowMs;
+      const burning = nowMs < state.burnUntil;
+
+      if (modeEl) {
+        modeEl.textContent = burning
+          ? 'SPS BURN ACTIVE'
+          : state.explodeTarget > 0.5
+            ? 'EXPLODED 4-STAGE'
+            : 'FLIGHT CONFIG';
+      }
+      if (pitchEl) pitchEl.textContent = fmtDeg(state.pitch + state.cursorPitch);
+      if (yawEl) yawEl.textContent = fmtDeg(state.yaw + state.cursorYaw);
+      if (rollEl) rollEl.textContent = fmtDeg(state.roll);
+
+      if (burning) {
+        const frac = 1 - Math.max(0, state.burnUntil - nowMs) / 2800;
+        const vel = (7.66 + 0.28 * Math.sin(Math.min(1, frac) * Math.PI * 0.5)).toFixed(2);
+        if (thrustEl) thrustEl.textContent = '100% BURN';
+        if (velEl) velEl.textContent = frac < 0.85 ? '7.66 -> 7.94 KM/S' : `${vel} KM/S`;
+      } else {
+        const idlePct = Math.round(12 + 4 * Math.sin(state.time * 2.1));
+        if (thrustEl) thrustEl.textContent = `${idlePct}% IDLE`;
+        if (velEl) velEl.textContent = '7.66 KM/S';
+      }
+    }
+
+    function renderFrame(nowMs = performance.now()) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const cssW = Math.max(320, Math.round(rect.width || LOGICAL_W));
+      const cssH = Math.round((cssW / LOGICAL_W) * LOGICAL_H);
+
+      if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const pal = readThemePalette();
+      const cellW = cssW / COLS;
+      const cellH = cssH / ROWS;
+      const fontSize = Math.max(9, Math.floor(cellH * 0.94));
+      ctx.font = `500 ${fontSize}px ${pal.font}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      zBuf.fill(-Infinity);
+      charBuf.fill(' ');
+      colorBuf.fill(pal.ink);
+
+      const rx = state.roll;
+      const ry = state.yaw + state.cursorYaw;
+      const rz = state.pitch + state.cursorPitch;
+      const ramp = state.blueprint ? BLUEPRINT_RAMP : SHADED_RAMP;
+
+      // Light vector from upper-front-left
+      const lx = 0.45, ly = 0.72, lz = 0.53;
+      const lNorm = Math.hypot(lx, ly, lz);
+      const Lx = lx / lNorm, Ly = ly / lNorm, Lz = lz / lNorm;
+
+      // Track projected centroids for stages 0, 2, 3
+      const stageAcc = {
+        0: { sx: 0, sy: 0, n: 0 },
+        2: { sx: 0, sy: 0, n: 0 },
+        3: { sx: 0, sy: 0, n: 0 },
+      };
+
+      const explode = state.explodeT;
+      for (let i = 0; i < modelPoints.length; i++) {
+        const p = modelPoints[i];
+        let px = p.x;
+        let py = p.y;
+        let pz = p.z;
+
+        if (explode > 0.001) {
+          if (p.stage === 0) px += 1.15 * explode;
+          else if (p.stage === 1) px += 0.12 * explode;
+          else if (p.stage === 2) {
+            px -= 0.1 * explode;
+            py += p.wy * 0.5 * explode;
+            pz += p.wz * 0.5 * explode;
+          } else if (p.stage === 3) {
+            px -= 1.1 * explode;
+          }
+        }
+
+        const [vx, vy, vz] = rotateXYZ(px, py, pz, rx, ry, rz);
+        const proj = projectToGrid(vx, vy, vz, cellW, cellH, cssW, cssH);
+        if (!proj) continue;
+
+        if (stageAcc[p.stage]) {
+          stageAcc[p.stage].sx += proj.sx;
+          stageAcc[p.stage].sy += proj.sy;
+          stageAcc[p.stage].n += 1;
+        }
+
+        const [nx, ny, nz] = rotateXYZ(p.nx, p.ny, p.nz, rx, ry, rz);
+        const ndotl = clamp(nx * Lx + ny * Ly + nz * Lz, -0.4, 1.0);
+        const shadeIdx = clamp(Math.floor(((ndotl + 0.4) / 1.4) * (ramp.length - 1)), 1, ramp.length - 1);
+
+        let ch = ramp[shadeIdx];
+        let color = ndotl > 0.18 ? pal.ink : pal.muted;
+
+        if (p.stage === 2) {
+          color = pal.accent2;
+          ch = p.role === 'wing-frame' ? '+' : state.blueprint ? '─' : '=';
+        } else if (p.stage === 4) {
+          if (i % 2 === 1) continue; // dashed orbital ring
+          color = pal.accent2;
+          ch = '·';
+        } else if (p.role === 'beacon') {
+          color = pal.green;
+          ch = Math.sin(state.time * 5) > 0 ? '*' : '+';
+        } else if (p.role === 'bell-lip') {
+          color = pal.green;
+          ch = '#';
+        }
+
+        plotCell(proj.col, proj.row, proj.depthInv, ch, color);
+      }
+
+      // Exploded schematic centerline
+      if (explode > 0.08) {
+        for (let k = -28; k <= 28; k++) {
+          if (k % 2 !== 0) continue;
+          const ax = (k / 28) * (2.2 + 0.9 * explode);
+          const [vx, vy, vz] = rotateXYZ(ax, 0, 0, rx, ry, rz);
+          const proj = projectToGrid(vx, vy, vz, cellW, cellH, cssW, cssH);
+          if (proj) plotCell(proj.col, proj.row, proj.depthInv - 0.01, '·', pal.green);
+        }
+      }
+
+      // 3D ASCII plasma exhaust plume & burn shockwaves
+      const burning = nowMs < state.burnUntil;
+      const plumeCount = burning ? 72 : 16;
+      const plumeLen = burning ? 2.6 : 0.85;
+      const plumeBaseX = -1.88 - 1.1 * explode;
+      const plumeChars = ['*', '+', '~', ':', '·', '^'];
+      for (let k = 0; k < plumeCount; k++) {
+        const seed = (k * 1.618 + state.time * (burning ? 14 : 5)) % 1;
+        const spread = 0.08 + seed * (burning ? 0.56 : 0.22);
+        const ang = k * 2.39996 + state.time * 4;
+        const px = plumeBaseX - seed * plumeLen;
+        const py = spread * Math.cos(ang);
+        const pz = spread * Math.sin(ang);
+        const [vx, vy, vz] = rotateXYZ(px, py, pz, rx, ry, rz);
+        const proj = projectToGrid(vx, vy, vz, cellW, cellH, cssW, cssH);
+        if (proj) {
+          const ch = plumeChars[Math.min(plumeChars.length - 1, Math.floor(seed * plumeChars.length))];
+          plotCell(proj.col, proj.row, proj.depthInv, ch, pal.green);
+        }
+      }
+
+      // Burn shockwave ring propagating aft
+      if (burning) {
+        const burnProgress = 1 - Math.max(0, state.burnUntil - nowMs) / 2800;
+        const ringPhase = (burnProgress * 3) % 1;
+        const ringX = plumeBaseX - 0.3 - ringPhase * 1.9;
+        const ringR = 0.25 + ringPhase * 0.75;
+        for (let j = 0; j < 20; j++) {
+          const a = (j / 20) * Math.PI * 2;
+          const [vx, vy, vz] = rotateXYZ(ringX, ringR * Math.cos(a), ringR * Math.sin(a), rx, ry, rz);
+          const proj = projectToGrid(vx, vy, vz, cellW, cellH, cssW, cssH);
+          if (proj) plotCell(proj.col, proj.row, proj.depthInv, 'o', pal.green);
+        }
+      }
+
+      // Subtle RCS puffs when cursor gimbal moves rapidly
+      const gimbalSpeed = Math.abs(state.velYaw) + Math.abs(state.velPitch);
+      if (gimbalSpeed > 0.008) {
+        rcsTips.forEach((tip, idx) => {
+          for (let p = 1; p <= 3; p++) {
+            const dist = p * 0.18 + ((state.time * 6 + idx) % 0.14);
+            const [vx, vy, vz] = rotateXYZ(
+              tip.x,
+              tip.y + tip.ny * dist,
+              tip.z + tip.nz * dist,
+              rx,
+              ry,
+              rz
+            );
+            const proj = projectToGrid(vx, vy, vz, cellW, cellH, cssW, cssH);
+            if (proj) plotCell(proj.col, proj.row, proj.depthInv, p === 1 ? '+' : '·', pal.green);
+          }
+        });
+      }
+
+      // Paint ASCII cells to canvas and build copyable text buffer
+      const lines = [];
+      for (let r = 0; r < ROWS; r++) {
+        let rowText = '';
+        const yPx = (r + 0.5) * cellH;
+        for (let c = 0; c < COLS; c++) {
+          const idx = r * COLS + c;
+          const ch = charBuf[idx];
+          rowText += ch;
+          if (ch !== ' ') {
+            ctx.fillStyle = colorBuf[idx];
+            ctx.fillText(ch, (c + 0.5) * cellW, yPx);
+          }
+        }
+        lines.push(rowText.replace(/\s+$/, ''));
+      }
+      state.lastFrameBuf = lines.join('\n');
+
+      // Draw 3 dynamic vector elbow leader-line callouts tracking projected centroids
+      const callouts = [
+        { stage: 0, label: '01 // CMD CONE', side: 'right', yClamp: 44 },
+        { stage: 2, label: '02 // 4X SOLAR ARRAYS', side: 'left', yClamp: 76 },
+        { stage: 3, label: '03 // SPS ENGINE BELL', side: 'left', yClamp: cssH - 42 },
+      ];
+      ctx.save();
+      ctx.font = `500 10px ${pal.font}`;
+      ctx.textBaseline = 'middle';
+      callouts.forEach((co) => {
+        const acc = stageAcc[co.stage];
+        if (!acc || acc.n === 0) return;
+        const cx = clamp(acc.sx / acc.n, 60, cssW - 60);
+        const cy = clamp(acc.sy / acc.n, 36, cssH - 36);
+        const elbowX = co.side === 'right' ? Math.min(cssW - 128, cx + 48) : Math.max(128, cx - 48);
+        const elbowY = clamp(cy + (co.stage === 3 ? 28 : -24), 24, cssH - 24);
+        const endX = co.side === 'right' ? cssW - 14 : 14;
+
+        ctx.strokeStyle = pal.green;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(elbowX, elbowY);
+        ctx.lineTo(endX, elbowY);
+        ctx.stroke();
+
+        ctx.fillStyle = pal.ink;
+        ctx.textAlign = co.side === 'right' ? 'right' : 'left';
+        ctx.fillText(co.label, endX, elbowY - 9);
+      });
+      ctx.restore();
+
+      updateTelemetryDOM(nowMs, false);
+    }
+
+    let rafId = null;
+    let lastTs = performance.now();
+
+    function tick(nowMs) {
+      if (!state.isVisible || prefersReducedMotion()) {
+        rafId = null;
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastTs) / 1000));
+      lastTs = nowMs;
+      state.time += dt;
+
+      if (!state.dragging) {
+        state.yaw += dt * 0.38;
+      }
+      const prevCurYaw = state.cursorYaw;
+      const prevCurPitch = state.cursorPitch;
+      state.cursorYaw += (state.targetCursorYaw - state.cursorYaw) * 0.12;
+      state.cursorPitch += (state.targetCursorPitch - state.cursorPitch) * 0.12;
+      state.velYaw = state.cursorYaw - prevCurYaw;
+      state.velPitch = state.cursorPitch - prevCurPitch;
+
+      state.explodeT += (state.explodeTarget - state.explodeT) * 0.14;
+      renderFrame(nowMs);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function ensureLoop() {
+      renderFrame(performance.now());
+      if (state.isVisible && !prefersReducedMotion() && rafId === null) {
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(tick);
+      } else if ((!state.isVisible || prefersReducedMotion()) && rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    // Cursor tilt gimbal over .hero-command (or stage fallback)
+    const gimbalArea = stageEl.closest('.hero-command') || stageEl;
+    gimbalArea.addEventListener('pointermove', (e) => {
+      const r = gimbalArea.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      state.targetCursorYaw = clamp(nx * 0.34, -0.4, 0.4);
+      state.targetCursorPitch = clamp(-ny * 0.24, -0.3, 0.3);
+      if (prefersReducedMotion()) {
+        state.cursorYaw = state.targetCursorYaw;
+        state.cursorPitch = state.targetCursorPitch;
+        renderFrame(performance.now());
+      }
+    });
+    gimbalArea.addEventListener('pointerleave', () => {
+      state.targetCursorYaw = 0;
+      state.targetCursorPitch = 0;
+    });
+
+    // Pointer drag rotation directly on #ascii-ship-canvas
+    canvas.addEventListener('pointerdown', (e) => {
+      state.dragging = true;
+      state.lastPtrX = e.clientX;
+      state.lastPtrY = e.clientY;
+      canvas.style.cursor = 'grabbing';
+      if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.dragging) return;
+      const dx = e.clientX - state.lastPtrX;
+      const dy = e.clientY - state.lastPtrY;
+      state.lastPtrX = e.clientX;
+      state.lastPtrY = e.clientY;
+      state.yaw += dx * 0.012;
+      state.pitch = clamp(state.pitch - dy * 0.01, -1.25, 1.25);
+      renderFrame(performance.now());
+      updateTelemetryDOM(performance.now(), true);
+    });
+    const endDrag = () => {
+      state.dragging = false;
+      canvas.style.cursor = 'grab';
+    };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    if (btnBurn) {
+      btnBurn.addEventListener('click', () => {
+        state.burnUntil = performance.now() + 2800;
+        renderFrame(performance.now());
+        updateTelemetryDOM(performance.now(), true);
+      });
+    }
+
+    if (btnExplode) {
+      btnExplode.addEventListener('click', () => {
+        const next = state.explodeTarget < 0.5 ? 1 : 0;
+        state.explodeTarget = next;
+        btnExplode.setAttribute('aria-pressed', String(next === 1));
+        if (prefersReducedMotion()) state.explodeT = next;
+        renderFrame(performance.now());
+        updateTelemetryDOM(performance.now(), true);
+      });
+    }
+
+    if (btnCharset) {
+      btnCharset.addEventListener('click', () => {
+        state.blueprint = !state.blueprint;
+        btnCharset.setAttribute('aria-pressed', String(state.blueprint));
+        btnCharset.textContent = state.blueprint ? 'Glyphs: Blueprint' : 'Glyphs: Shaded';
+        renderFrame(performance.now());
+      });
+    }
+
+    if (btnCopy) {
+      const origText = btnCopy.textContent;
+      let copyTimer = null;
+      btnCopy.addEventListener('click', async () => {
+        if (!state.lastFrameBuf) renderFrame(performance.now());
+        const payload = state.lastFrameBuf;
+        let ok = false;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(payload);
+            ok = true;
+          } catch (_) {}
+        }
+        if (!ok) {
+          const ta = document.createElement('textarea');
+          ta.value = payload;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            ok = document.execCommand('copy');
+          } catch (_) {}
+          document.body.removeChild(ta);
+        }
+        if (ok) {
+          btnCopy.textContent = 'Copied ASCII!';
+          if (copyTimer) clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => {
+            btnCopy.textContent = origText;
+          }, 1800);
+        }
+      });
+    }
+
+    if (typeof IntersectionObserver === 'function') {
+      const io = new IntersectionObserver(
+        (entries) => {
+          state.isVisible = entries.some((entry) => entry.isIntersecting);
+          ensureLoop();
+        },
+        { threshold: 0.05 }
+      );
+      io.observe(stageEl);
+    }
+
+    REDUCED_MOTION_QUERY.addEventListener('change', ensureLoop);
+    window.addEventListener('jargonthemechange', () => renderFrame(performance.now()));
+    window.addEventListener('resize', () => renderFrame(performance.now()));
+
+    ensureLoop();
+  }
+
+  /* =========================================================================
+     6. [data-ascii-wave] — Animated ASCII Carrier Wave Dividers
+     ========================================================================= */
+  function initAsciiWaveDividers() {
+    const dividers = [...document.querySelectorAll('[data-ascii-wave]')];
+    if (!dividers.length) return;
+
+    dividers.forEach((el) => {
+      if (el.dataset.enhanced === '1') return;
+      el.dataset.enhanced = '1';
+
+      const kind = el.dataset.asciiWave === 'orbit' ? 'orbit' : 'rf';
+      let phase = 0;
+      let isVisible = true;
+      let rafId = null;
+
+      function drawWave() {
+        const widthPx = el.clientWidth || 860;
+        const cols = Math.max(48, Math.min(108, Math.floor(widthPx / 7.5)));
+        const lines = ['', '', ''];
+
+        if (kind === 'rf') {
+          const prefix = 'RF//1000kHz ';
+          const span = Math.max(24, cols - prefix.length);
+          let top = prefix;
+          let mid = ' '.repeat(prefix.length);
+          let bot = ' '.repeat(prefix.length);
+          for (let i = 0; i < span; i++) {
+            const x = i / span;
+            const env = 0.55 + 0.45 * Math.cos(x * Math.PI * 4 - phase * 0.9);
+            const car = Math.sin(i * 0.72 + phase * 3.2) * env;
+            top += car > 0.48 ? '^' : car > 0.15 ? '.' : ' ';
+            mid += Math.abs(car) <= 0.2 ? '-' : car > 0 ? '~' : '=';
+            bot += car < -0.48 ? 'v' : car < -0.15 ? '.' : ' ';
+          }
+          el.textContent = `${top}\n${mid}\n${bot}`;
+        } else {
+          const prefix = 'LEO//51.6° ';
+          const span = Math.max(24, cols - prefix.length);
+          const shipCol = Math.floor(((phase * 0.16) % 1) * Math.max(1, span - 8));
+          const rows = [
+            new Array(cols).fill(' '),
+            new Array(cols).fill(' '),
+            new Array(cols).fill(' '),
+          ];
+          for (let c = 0; c < prefix.length; c++) rows[1][c] = prefix[c];
+          for (let i = 0; i < span; i++) {
+            const y = Math.sin((i / span) * Math.PI * 2.5 - phase * 0.75);
+            const rIdx = y > 0.35 ? 0 : y < -0.35 ? 2 : 1;
+            const col = prefix.length + i;
+            rows[rIdx][col] = i % 6 === 0 ? '+' : rIdx === 1 ? '─' : '·';
+          }
+          const tag = '*JAN-01>';
+          const shipY = Math.sin((shipCol / span) * Math.PI * 2.5 - phase * 0.75);
+          const shipRow = shipY > 0.35 ? 0 : shipY < -0.35 ? 2 : 1;
+          for (let k = 0; k < tag.length && prefix.length + shipCol + k < cols; k++) {
+            rows[shipRow][prefix.length + shipCol + k] = tag[k];
+          }
+          lines[0] = rows[0].join('');
+          lines[1] = rows[1].join('');
+          lines[2] = rows[2].join('');
+          el.textContent = lines.join('\n');
+        }
+      }
+
+      let lastT = performance.now();
+      function step(nowMs) {
+        if (!isVisible || prefersReducedMotion()) {
+          rafId = null;
+          return;
+        }
+        const dt = Math.min(0.05, (nowMs - lastT) / 1000);
+        lastT = nowMs;
+        phase += dt * 1.4;
+        drawWave();
+        rafId = requestAnimationFrame(step);
+      }
+
+      function ensureWaveLoop() {
+        drawWave();
+        if (isVisible && !prefersReducedMotion() && rafId === null) {
+          lastT = performance.now();
+          rafId = requestAnimationFrame(step);
+        } else if ((!isVisible || prefersReducedMotion()) && rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      if (typeof IntersectionObserver === 'function') {
+        const io = new IntersectionObserver(
+          (entries) => {
+            isVisible = entries.some((entry) => entry.isIntersecting);
+            ensureWaveLoop();
+          },
+          { threshold: 0.01 }
+        );
+        io.observe(el);
+      }
+
+      REDUCED_MOTION_QUERY.addEventListener('change', ensureWaveLoop);
+      window.addEventListener('resize', drawWave);
+      ensureWaveLoop();
+    });
+  }
+
   function boot() {
     injectInstrumentStyles();
     initJanOsConsole();
     initAmReceiverWidgets();
     initTekkenWidget();
     initRelaiWidget();
+    initAsciiStarship();
+    initAsciiWaveDividers();
   }
 
   if (document.readyState === 'loading') {

@@ -9,37 +9,90 @@
   <meta property="og:description" content="Electronics Engineering (Space Systems Track) student building practical systems across RF hardware, embedded serial bridges, AI tooling, and web software.">
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#07100d">
+  <meta name="theme-color" content="#f4f1ea">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-project="">
   <a class="skip" href="#main">Skip to content</a>
   <header><a class="brand" href="index.html">jargon<span>.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="about.html">About</a><a href="projects.html">Projects</a><a href="skills.html">Skills</a><a href="dispatches.html">Dispatches</a><a href="journey.html">Journey</a><a href="credentials.html">Credentials</a><a href="achievements.html">Achievements</a><a href="contact.html">Contact</a><a href="resume.html" class="nav-cv">CV</a></nav></header>
   <main id="main">
-    <section class="hero">
-      <div>
-        <p class="eyebrow">JHON REY D. OQUENDO / ENGINEERING PORTFOLIO</p>
+    <section class="hero hero-command">
+      <div class="hero-banner">
+        <span>FIG. 00-A // CSM-JAN01 · ORBITAL VEHICLE SCHEMATIC</span>
+        <span>MANILA GROUND LOCK · 14.5995°N 121.0107°E</span>
+        <span>SCALE 1:48 · REAL-TIME 3D ASCII</span>
+      </div>
+
+      <div class="hero-col-intro">
+        <a class="crew-badge" href="about.html">
+          <img src="assets/images/portrait.jpg" alt="Portrait of Jhon Rey D. Oquendo" width="48" height="48">
+          <span><strong>CDR. JHON REY D. OQUENDO</strong><small>BSECE — SPACE SYSTEMS · PUP MANILA</small></span>
+        </a>
         <h1>Journey to become<br>an <em>Engineer.</em></h1>
         <p class="lead">Electronics engineering student building practical systems at the intersection of software, hardware, and space.</p>
         <div class="actions">
           <a class="button" href="projects.html">Explore my work ↗</a>
-          <a href="about.html">A little about me →</a>
+          <a href="dispatches.html">Dispatches →</a>
           <a href="https://github.com/jhonristh" target="_blank" rel="noopener">GitHub ↗</a>
         </div>
-        <p class="micro">BSECE — SPACE SYSTEMS TRACK &nbsp; / &nbsp; PUP MANILA &nbsp; / &nbsp; STARSHIP JAN-01</p>
+        <p class="micro">STARSHIP JAN-01 · RF HARDWARE · EMBEDDED · ORBITAL SOFTWARE</p>
         <div class="datasheet-spec" data-datasheet-only>SYS-ID: STARSHIP JAN-01 · TRACK: BSECE SPACE SYSTEMS · LOC: 14.5995°N 121.0107°E</div>
       </div>
-      <figure class="portrait-card">
-        <div class="portrait-head"><span>IN PROGRESS, WITH PURPOSE.</span><span>00 / PORTRAIT</span></div>
-        <div class="portrait-frame">
-          <img src="assets/images/portrait.jpg" alt="Portrait of Jhon Rey D. Oquendo" width="1024" height="1024">
+
+      <div id="ascii-starship-stage">
+        <div class="ship-reticle" aria-hidden="true">
+          <span class="reticle-deg deg-n">000°</span>
+          <span class="reticle-deg deg-e">090°</span>
+          <span class="reticle-deg deg-s">180°</span>
+          <span class="reticle-deg deg-w">270°</span>
         </div>
-        <figcaption class="portrait-foot">
-          <strong>JHON REY D. OQUENDO</strong>
-          <small>ELECTRONICS · SOFTWARE · SPACE SYSTEMS</small>
-        </figcaption>
-      </figure>
+        <canvas id="ascii-ship-canvas" width="560" height="420" role="img" aria-label="Interactive 3D ASCII Starship JAN-01 schematic"></canvas>
+        <pre class="ascii-static-ship" id="ascii-ship-fallback">                        |
+                       /_\          &lt;-- 01 // CMD CONE + PROBE
+                      /   \
+                     /=====\
+            ________|=======|________
+           |####|   | JAN01 |   |####|  &lt;-- 02 // 4X SOLAR ARRAYS
+           |####|===|=======|===|####|
+           |####|   |  SM   |   |####|
+            ‾‾‾‾‾‾‾‾|=======|‾‾‾‾‾‾‾‾
+                    | o   o |
+                    |_______|
+                     /     \        &lt;-- 03 // SPS ENGINE BELL
+                    /_______\
+                     * : * :
+                      * + *
+                     ·  :  ·
+            ( )---( CSM-JAN01 )---( )
+                  ORBITAL RING
+          400 KM LEO · 51.6° INCLINATION
+          MANILA TRACK · 14.5995°N 121.0107°E
+          SHADED ASCII PROJECTION · READY</pre>
+        <p class="ship-caption">DRAG OR TILT CURSOR TO GIMBAL · CLICK BURN FOR SPS IGNITION</p>
+      </div>
+
+      <aside class="ship-telemetry-panel" aria-label="Starship CSM-JAN01 flight telemetry">
+        <div class="ship-tele-head">
+          <span>FLIGHT TELEMETRY // CSM-JAN01</span>
+          <strong id="ship-val-mode">FLIGHT CONFIG</strong>
+        </div>
+        <div class="ship-gauges">
+          <div><span>PITCH</span><strong id="ship-gauge-pitch">+14.2°</strong></div>
+          <div><span>YAW</span><strong id="ship-gauge-yaw">-22.0°</strong></div>
+          <div><span>ROLL</span><strong id="ship-gauge-roll">+03.5°</strong></div>
+          <div><span>THRUST</span><strong id="ship-gauge-thrust">NOMINAL</strong></div>
+          <div class="ship-gauge-wide"><span>ORBITAL VELOCITY</span><strong id="ship-val-vel">7.66 KM/S</strong></div>
+        </div>
+        <div class="ship-controls">
+          <button type="button" id="ship-btn-burn">Ignite Main Burn</button>
+          <button type="button" id="ship-btn-explode" aria-pressed="false">Explode Schematic</button>
+          <button type="button" id="ship-btn-charset" aria-pressed="false">Glyphs: Shaded</button>
+          <button type="button" id="ship-btn-copy">Copy Live ASCII</button>
+        </div>
+      </aside>
     </section>
+
+    <pre class="ascii-wave-divider" data-ascii-wave="rf" aria-hidden="true">~^~^~^~^~^~  AM CARRIER · 1000 kHz · RF SIGNAL CHAIN NOMINAL  ~^~^~^~^~^~^~^~^~^~</pre>
 
     <section>
       <div class="section-head">
@@ -89,6 +142,8 @@
         </article>
       </div>
     </section>
+
+    <pre class="ascii-wave-divider" data-ascii-wave="orbit" aria-hidden="true">·.¸¸.·´¯`·.¸¸.·  LEO 400 KM · 51.6° INCL · MANILA GROUND TRACK  ·.¸¸.·´¯`·.¸¸.·</pre>
 
     <section>
       <div class="section-head">
