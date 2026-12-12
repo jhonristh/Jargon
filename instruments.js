@@ -346,7 +346,6 @@
           '  status             Show STARSHIP JAN-01 system telemetry',
           '  pass manila        Compute circular LEO pass & 437.8 MHz Doppler over PUP Manila',
           '  probe <project>    Inspect receiver, tekken, busina, gabay, or relai',
-          '  theme <id>         Switch UI theme (apollo, tektronix, openmct, pcb, broadsheet)',
           '  view datasheet     Switch to Datasheet specification view',
           '  view editorial     Switch to Editorial portfolio view',
           '  open <slug>        Navigate to page/project (e.g. open receiver)',
@@ -359,43 +358,12 @@
 
       if (cmd === 'status') {
         const view = document.documentElement.dataset.view || 'editorial';
-        const theme = document.documentElement.dataset.theme || 'apollo';
         appendOutput(trimmed, [
           `UTC: ${new Date().toISOString().replace('T', ' ').slice(0, 19)}Z`,
           'SYS: STARSHIP JAN-01 // ONLINE · NOMINAL',
           'TRACK: BSECE Space Systems Track · PUP Manila (14.5995°N, 121.0107°E)',
-          `THEME: ${theme.toUpperCase()} · VIEW MODE: ${view.toUpperCase()} · MISSIONS: 11 tracked · 2 planned`,
+          `VIEW MODE: ${view.toUpperCase()} · MISSIONS: 11 tracked · 2 planned`,
         ]);
-        return;
-      }
-
-      if (parts[0] === 'theme') {
-        const VALID_THEMES = ['apollo', 'tektronix', 'openmct', 'pcb', 'broadsheet'];
-        const target = parts[1] || '';
-        if (!target) {
-          const cur = document.documentElement.dataset.theme || 'apollo';
-          appendOutput(trimmed, [
-            `ACTIVE THEME: ${cur.toUpperCase()}`,
-            `AVAILABLE: ${VALID_THEMES.join(', ')} (usage: theme <id> or Alt+1..5)`,
-          ]);
-          return;
-        }
-        if (!VALID_THEMES.includes(target)) {
-          appendOutput(trimmed, [
-            `Unknown theme "${target}". Valid themes: ${VALID_THEMES.join(', ')}.`,
-          ]);
-          return;
-        }
-        if (typeof window.setJargonTheme === 'function') {
-          window.setJargonTheme(target);
-        } else {
-          document.documentElement.dataset.theme = target;
-          try {
-            localStorage.setItem('jargon-theme', target);
-          } catch (_) {}
-          window.dispatchEvent(new CustomEvent('jargonthemechange', { detail: { theme: target } }));
-        }
-        appendOutput(trimmed, [`UI THEME SET -> ${target.toUpperCase()}`]);
         return;
       }
 
@@ -484,7 +452,6 @@
       'pass manila',
       'probe receiver',
       'probe tekken',
-      'theme',
       'view datasheet',
       'dispatches',
       'cv',

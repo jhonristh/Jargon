@@ -114,97 +114,13 @@ if (thumbs.length && typeof HTMLDialogElement === 'function') {
   });
 }
 
-// Theme registry: 5 engineering UI themes
-const THEME_STORAGE_KEY = 'jargon-theme';
-const THEMES = [
-  {
-    id: 'apollo',
-    label: '01 Apollo Manual',
-    colors: ['#d9481e', '#f4f1ea'],
-    themeColor: '#f4f1ea',
-    note: 'Apollo Flight Manual · Drafting grid & vermilion ink',
-  },
-  {
-    id: 'tektronix',
-    label: '02 Tektronix Bench',
-    colors: ['#2ce6d8', '#15181c'],
-    themeColor: '#15181c',
-    note: 'Tektronix Bench · Anodized bezel & CRT cyan',
-  },
-  {
-    id: 'openmct',
-    label: '03 Dragon Console',
-    colors: ['#38bdf8', '#07090e'],
-    themeColor: '#07090e',
-    note: 'Dragon Console · Orbital telemetry & Bento cards',
-  },
-  {
-    id: 'pcb',
-    label: '04 FR-4 Gold PCB',
-    colors: ['#e5bd43', '#0a0c0b'],
-    themeColor: '#0a0c0b',
-    note: 'FR-4 Gold PCB · Solder mask & ENIG copper traces',
-  },
-  {
-    id: 'broadsheet',
-    label: '05 Swiss Broadsheet',
-    colors: ['#1b3b6f', '#faf9f5'],
-    themeColor: '#faf9f5',
-    note: 'Swiss Broadsheet · Print rules & zero ornament',
-  },
-];
-const THEME_MAP = Object.fromEntries(THEMES.map((t) => [t.id, t]));
-
-function resolveInitialTheme() {
-  try {
-    const param = new URLSearchParams(window.location.search).get('theme');
-    if (param && THEME_MAP[param]) {
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, param);
-      } catch (_) {}
-      return param;
-    }
-  } catch (_) {}
-  try {
-    const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved && THEME_MAP[saved]) return saved;
-  } catch (_) {}
-  return 'apollo';
-}
-
-let currentTheme = resolveInitialTheme();
-document.documentElement.dataset.theme = currentTheme;
-
-let themeDockEl = null;
-
-function updateThemeUI(themeId) {
-  const cfg = THEME_MAP[themeId] || THEME_MAP.apollo;
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute('content', cfg.themeColor);
-  if (themeDockEl) {
-    themeDockEl.querySelectorAll('[data-theme-btn]').forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.themeBtn === cfg.id));
-    });
-    const noteEl = themeDockEl.querySelector('[data-theme-note]');
-    if (noteEl) {
-      noteEl.innerHTML = `<strong>${cfg.note}</strong> &middot; Alt+1..5`;
-    }
-  }
-}
-
-function setTheme(themeId) {
-  if (!THEME_MAP[themeId]) return false;
-  currentTheme = themeId;
-  document.documentElement.dataset.theme = currentTheme;
-  try {
-    localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
-  } catch (_) {}
-  updateThemeUI(currentTheme);
-  window.dispatchEvent(new CustomEvent('jargonthemechange', { detail: { theme: currentTheme } }));
-  return true;
-}
-
-window.setJargonTheme = setTheme;
+// Clear any leftover multi-theme comparison override
+try {
+  localStorage.removeItem('jargon-theme');
+} catch (_) {}
+delete document.documentElement.dataset.theme;
+const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+if (metaThemeColor) metaThemeColor.setAttribute('content', '#07100d');
 
 // Dual-view mode: [EDITORIAL | DATASHEET]
 const VIEW_STORAGE_KEY = 'jargon-view';
@@ -264,7 +180,7 @@ if (headerEl) {
   });
   headerEl.appendChild(viewToggleBtn);
 
-  // Inject .datasheet-hud, then inject .theme-switcher directly after <header> (above .datasheet-hud)
+  // Inject .datasheet-hud directly after <header>
   hudEl = document.createElement('div');
   hudEl.className = 'datasheet-hud no-print';
   hudEl.setAttribute('role', 'status');
@@ -280,23 +196,6 @@ if (headerEl) {
   headerEl.insertAdjacentElement('afterend', hudEl);
   syncViewUI(currentView);
 
-  themeDockEl = document.createElement('div');
-  themeDockEl.className = 'theme-switcher no-print';
-  themeDockEl.setAttribute('role', 'region');
-  themeDockEl.setAttribute('aria-label', 'Engineering UI theme switcher');
-  const pillsHtml = THEMES.map(
-    (t) =>
-      `<button type="button" class="theme-btn" data-theme-btn="${t.id}" aria-pressed="${String(
-        t.id === currentTheme
-      )}"><span class="swatch" aria-hidden="true"><i style="background:${t.colors[0]}"></i><i style="background:${t.colors[1]}"></i></span>${t.label}</button>`
-  ).join('');
-  themeDockEl.innerHTML = `<div class="theme-pills">${pillsHtml}</div><span class="theme-note" data-theme-note></span>`;
-  themeDockEl.querySelectorAll('[data-theme-btn]').forEach((btn) => {
-    btn.addEventListener('click', () => setTheme(btn.dataset.themeBtn));
-  });
-  headerEl.insertAdjacentElement('afterend', themeDockEl);
-  updateThemeUI(currentTheme);
-
   const updateHudMetrics = () => {
     if (!hudEl) return;
     const domSpan = hudEl.querySelector('[data-hud-dom]');
@@ -311,8 +210,6 @@ if (headerEl) {
   } else {
     window.addEventListener('load', () => requestAnimationFrame(updateHudMetrics), { once: true });
   }
-} else {
-  updateThemeUI(currentTheme);
 }
 
 // Keep view toggle synchronized if instruments.js updates data-view directly
@@ -324,16 +221,8 @@ if (typeof MutationObserver === 'function') {
   obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-view'] });
 }
 
-// Keyboard shortcuts: Alt+1..5 switches themes; '/' focuses JAN-OS console input
+// Keyboard shortcut '/' focuses JAN-OS console input
 document.addEventListener('keydown', (e) => {
-  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
-    const idx = Number(e.key) - 1;
-    if (idx >= 0 && idx < THEMES.length) {
-      e.preventDefault();
-      setTheme(THEMES[idx].id);
-      return;
-    }
-  }
   if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
   const target = e.target;
   if (target && target.closest && target.closest('input, textarea, select, [contenteditable="true"]')) {

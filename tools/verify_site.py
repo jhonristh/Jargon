@@ -56,7 +56,6 @@ HOMEPAGE_PAYLOAD_FILES = [
 
 PAYLOAD_BUDGET_BYTES = 250_000
 MIN_CASE_PROSE_CHARS = 800
-THEMES = ("apollo", "tektronix", "openmct", "pcb", "broadsheet")
 THEMATIC_SVG_PAGES = (
     "busina.html",
     "gabay.html",
@@ -287,19 +286,17 @@ def check_homepage_payload() -> None:
     )
 
 
-def check_themes() -> None:
-    """Ensure all 5 data-theme definitions exist in style.css and app.js."""
+def check_green_theme() -> None:
+    """Ensure the phosphor-green mission-log theme is restored and no multi-theme switcher remains."""
     css_text = (ROOT / "style.css").read_text(encoding="utf-8")
     app_text = (ROOT / "app.js").read_text(encoding="utf-8")
 
-    for theme_id in THEMES:
-        css_selector = f'data-theme="{theme_id}"'
-        assert css_selector in css_text, (
-            f"style.css: missing {css_selector} theme block"
-        )
-        assert re.search(rf"""['"]{re.escape(theme_id)}['"]""", app_text), (
-            f"app.js: missing theme definition for {theme_id!r}"
-        )
+    assert "--bg: #07100d;" in css_text, "style.css: missing original phosphor --bg: #07100d"
+    assert "--green: #8cf5b3;" in css_text, "style.css: missing original phosphor --green: #8cf5b3"
+    assert ".theme-switcher" not in css_text, "style.css: temporary .theme-switcher CSS should be removed"
+    assert "data-theme=" not in css_text, "style.css: multi-theme data-theme blocks should be removed"
+    assert ".theme-switcher" not in app_text, "app.js: temporary .theme-switcher injection should be removed"
+    assert "data-theme-btn" not in app_text, "app.js: multi-theme switcher buttons should be removed"
 
 
 def check_thematic_svgs() -> None:
@@ -341,7 +338,7 @@ def main() -> int:
     check_html_pages()
     check_instruments_js()
     check_homepage_payload()
-    check_themes()
+    check_green_theme()
     check_thematic_svgs()
     check_roamer()
     check_privacy_ignores()
