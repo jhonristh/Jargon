@@ -7,6 +7,17 @@
   <meta name="description" content="Engineering Dispatches by Jhon Rey D. Oquendo: concise technical notes bridging campus journalism discipline with RF electronics, embedded serial protocols, and software signal-to-noise.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#07100d">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="canonical" href="https://jhonristh.github.io/Jargon/dispatches.html">
+  <meta property="og:title" content="Dispatches · Jargon: Jhon Rey D. Oquendo">
+  <meta property="og:description" content="Engineering Dispatches by Jhon Rey D. Oquendo: concise technical notes bridging campus journalism discipline with RF electronics, embedded serial protocols, and software signal-to-noise.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jhonristh.github.io/Jargon/dispatches.html">
+  <meta property="og:image" content="https://jhonristh.github.io/Jargon/assets/images/og-card.png">
+  <meta property="og:image:alt" content="Jargon: Jhon Rey D. Oquendo engineering portfolio card">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-project="">
@@ -14,21 +25,20 @@
   <header><a class="brand" href="index.html">jargon<span>.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html">Projects</a><a href="skills.html">Skills</a><a href="dispatches.html" aria-current="page">Dispatches</a><a href="journey.html">Journey</a><a href="credentials.html">Credentials</a><a href="achievements.html">Achievements</a><a href="contact.html">Contact</a><a href="resume.html" class="nav-cv">CV</a></nav></header>
   <main id="main">
     <div class="page-heading">
-      <p class="eyebrow">08 / ENGINEERING DISPATCHES</p>
-      <h1>Signal clarity on the bench and on the page.</h1>
+      <h1>Signal clarity</h1>
       <p class="lead">Technical field notes written with the same discipline earned as a 1st-Place SOPC news writer and Patnugot ng Balita: state the constraint, isolate the signal, and verify every claim against physical or algorithmic limits.</p>
     </div>
 
     <div class="dispatch-grid" aria-label="Dispatch index">
-      <a class="tile" href="#dispatch-01"><span>DISPATCH 01 · RF PHYSICS</span><h3>1N34A Germanium vs. Silicon</h3><p>Forward-voltage knee behavior in passive AM envelope detection.</p></a>
-      <a class="tile" href="#dispatch-02"><span>DISPATCH 02 · EMBEDDED</span><h3>Deterministic Bit Framing</h3><p>Packing 14+ arcade controls over USB serial without ghost latches.</p></a>
-      <a class="tile" href="#dispatch-03"><span>DISPATCH 03 · SOFTWARE</span><h3>Signal-to-Noise in Software</h3><p>Workbox PWA resilience and Sentence Transformers deduplication.</p></a>
+      <a class="tile" href="#dispatch-01"><span>Dispatch 01 · RF physics</span><h2>1N34A Germanium vs. Silicon</h2><p>Forward-voltage knee behavior in passive AM envelope detection.</p></a>
+      <a class="tile" href="#dispatch-02"><span>Dispatch 02 · Embedded</span><h2>Deterministic Bit Framing</h2><p>Packing 14+ arcade controls over USB serial without ghost latches.</p></a>
+      <a class="tile" href="#dispatch-03"><span>Dispatch 03 · Software</span><h2>Signal-to-Noise in Software</h2><p>Workbox PWA resilience and Sentence Transformers deduplication.</p></a>
     </div>
 
     <section aria-label="Engineering dispatches">
       <article class="dispatch-article" id="dispatch-01">
-        <div class="project-meta"><span>DISPATCH 01 · RF &amp; ANALOG PHYSICS</span><span>AM RECEIVER / SIMETRIX &amp; KICAD</span></div>
-        <h2>Forward-Voltage Physics — Why a 0.3 V Germanium 1N34A Still Beats Silicon in Passive AM Demodulation</h2>
+        <div class="project-meta"><span>Dispatch 01 · RF &amp; analog physics</span><span>AM Receiver / SIMetrix &amp; KiCad</span></div>
+        <h2>Forward-Voltage Physics: Why a 0.3 V Germanium 1N34A Still Beats Silicon in Passive AM Demodulation</h2>
         <p>News writing teaches an editor to cut the lead down to the facts that survive print; analog circuit design applies an even harsher filter at the p-n junction. Before an LM386 audio amplifier can drive a speaker, an amplitude-modulated receiver has to recover the voice envelope from a faint carrier oscillating across the medium-wave band. At that passive detector stage, the choice between a classic 1N34A germanium diode and a standard 1N4148 silicon diode decides whether a weak broadcast becomes audible speech or disappears inside a dead zone.</p>
         <p>In a passive envelope detector, no external DC bias lifts the incoming RF waveform over the diode barrier. The tuned LC resonant tank supplies both carrier and sideband energy directly to the anode. A silicon junction demands roughly 0.6 V to 0.7 V of forward drop before exponential conduction begins; any RF peak falling below that knee is attenuated into silence, and peaks barely above it suffer severe zero-crossing distortion. By contrast, germanium’s narrower bandgap produces a forward voltage threshold near 0.3 V, allowing low-amplitude modulated carriers from the LC tank to charge the smoothing capacitor cleanly across each positive half-cycle.</p>
         <p>Once conduction occurs, the detector’s RC network sets the fidelity boundary. If the time constant τ = R·C is too short, carrier ripple bleeds into the LM386 input; if τ is too long, the capacitor cannot discharge fast enough to follow rapid audio transients, producing diagonal clipping. During SIMetrix simulation, breadboarding, and KiCad PCB routing for our academic AM receiver, keeping that RC discharge curve inside the modulation envelope proved just as critical as shielding high-gain LM386 audio traces from breadboard parasitics.</p>
@@ -58,18 +68,18 @@
 f0  = 1 / (2 * PI * sqrt(L * C))          // L = 240 uH, C in [30, 365] pF
 tau = R_load * C_env                      // 1 / (2*PI*f_carrier) &lt;&lt; tau &lt; 1 / (2*PI*f_audio_max)</code></pre>
         <p>Good journalism respects the difference between an observed quote and a background inference; good hardware engineering respects the same line between a SIMetrix equation and a routed copper board. Until the KiCad demodulator PCB completes routing and bench validation, these threshold calculations serve as the physics blueprint guiding every trace width and component placement.</p>
-        <p><a class="inline" href="receiver.html">Inspect AM Receiver teardown &amp; oscilloscope →</a></p>
+        <p><a class="inline" href="receiver.html">Inspect AM Receiver teardown &amp; oscilloscope</a></p>
       </article>
 
       <article class="dispatch-article" id="dispatch-02">
-        <div class="project-meta"><span>DISPATCH 02 · EMBEDDED PROTOCOLS</span><span>TEKKEN CONTROLLER / UNO → PYTHON</span></div>
-        <h2>Deterministic Input Framing — Packing 14 Arcade Controls into Serial Bytes Without Ghost Latches</h2>
+        <div class="project-meta"><span>Dispatch 02 · Embedded protocols</span><span>Tekken Controller / Uno to Python</span></div>
+        <h2>Deterministic Input Framing: Packing 14 Arcade Controls into Serial Bytes Without Ghost Latches</h2>
         <p>When covering a live campus press conference as Patnugot ng Balita, missing a single speaker transition breaks the story; in a fighting-game controller, missing a single release event locks a character in eternal crouch or block. Building a DIY arcade controller around an Arduino Uno and the PPSSPP emulator forced that exact problem to the front of the design: stock Uno boards communicate over USB UART rather than native USB HID, so every joystick tilt and button press must cross a serial bridge into Python before reaching the game.</p>
-        <p>A common beginner pattern prints human-readable labels like <code>"PUNCH_DOWN\n"</code> over serial whenever a switch toggles. That edge-only protocol fails catastrophically under real match speed. First, variable-length ASCII strings add framing ambiguity and parsing overhead. Second, if a single packet drops during a multi-button combo or loose USB contact, the host Python script misses the matching <code>"PUNCH_UP"</code> event and leaves a virtual key permanently latched—a ghost input that ruins rounds.</p>
-        <p>The Tekken controller solves both problems with active-low <code>INPUT_PULLUP</code> digital inputs, quantized 8-direction analog stick states, and fixed-width bitwise state encoding. Instead of reporting edges, the Arduino Uno packs the complete snapshot of all 14+ controls—8 directions, four attacks, L/R, Start/Select, emulator menu, quick-save, and quick-load—into deterministic bit flags inside a framed serial packet. On the PC side, Python diffs consecutive valid frames to translate held-button transitions cleanly into keyboard events for PPSSPP and runs a serial idle watchdog: if no fresh frame arrives within the timeout window, every held key releases automatically. Simultaneous diagonal movement and multi-button attacks stay crisp without switch ghosting.</p>
+        <p>A common beginner pattern prints human-readable labels like <code>“PUNCH_DOWN\n”</code> over serial whenever a switch toggles. That edge-only protocol fails catastrophically under real match speed. First, variable-length ASCII strings add framing ambiguity and parsing overhead. Second, if a single packet drops during a multi-button combo or loose USB contact, the host Python script misses the matching <code>“PUNCH_UP”</code> event and leaves a virtual key permanently latched: a ghost input that ruins rounds.</p>
+        <p>The Tekken controller solves both problems with active-low <code>INPUT_PULLUP</code> digital inputs, quantized 8-direction analog stick states, and fixed-width bitwise state encoding. Instead of reporting edges, the Arduino Uno packs the complete snapshot of all 14+ controls (8 directions, four attacks, L/R, Start/Select, emulator menu, quick-save, and quick-load) into deterministic bit flags inside a framed serial packet. On the PC side, Python diffs consecutive valid frames to translate held-button transitions cleanly into keyboard events for PPSSPP and runs a serial idle watchdog: if no fresh frame arrives within the timeout window, every held key releases automatically. Simultaneous diagonal movement and multi-button attacks stay crisp without switch ghosting.</p>
         <div class="diagram-frame">
-          <p class="eyebrow">FIG 02 // FIXED-WIDTH 16-BIT CONTROL SNAPSHOT FRAME</p>
-          <svg viewBox="0 0 680 140" width="100%" role="img" aria-label="Serial packet frame showing 0xAA sync header, high byte for attacks and utility buttons, low byte for 8-direction stick and shoulder triggers, and XOR checksum">
+          <p class="eyebrow">FIG 02 // ILLUSTRATIVE 16-BIT CONTROL SNAPSHOT FRAME (MATCHES SCOPE MODEL)</p>
+          <svg viewBox="0 0 680 140" width="100%" role="img" aria-label="Illustrative serial packet frame showing 0xAA sync header, high byte for reserved bits, menu chord, select, start, R1, and L1, low byte for face buttons and 4-way stick, and XOR checksum">
             <title>Bitwise Serial Input Packet Structure</title>
             <rect x="0" y="0" width="680" height="140" fill="var(--svg-bg)"/>
             <g fill="var(--svg-panel)" stroke="var(--green)" stroke-width="1.5">
@@ -82,27 +92,28 @@ tau = R_load * C_env                      // 1 / (2*PI*f_carrier) &lt;&lt; tau &
               <text x="75" y="58" text-anchor="middle" fill="var(--green)">SYNC BYTE</text>
               <text x="75" y="78" text-anchor="middle">0xAA</text>
               <text x="233" y="58" text-anchor="middle" fill="var(--green)">HI BYTE [15..8]</text>
-              <text x="233" y="78" text-anchor="middle">SEL STA R1 L1 X O △ □</text>
+              <text x="233" y="78" text-anchor="middle">RSVD(3) MN SL ST R1 L1</text>
               <text x="421" y="58" text-anchor="middle" fill="var(--green)">LO BYTE [7..0]</text>
-              <text x="421" y="78" text-anchor="middle">MENU SAVE LOAD + 4-DIR</text>
+              <text x="421" y="78" text-anchor="middle">X O △ □ RT LF DN UP</text>
               <text x="592" y="58" text-anchor="middle" fill="var(--green)">INTEGRITY</text>
               <text x="592" y="78" text-anchor="middle">HI ^ LO (XOR)</text>
             </g>
           </svg>
+          <small>Illustrative 16-bit protocol layout synchronized with the interactive scope on the Tekken Controller teardown page; exact firmware pin/bit mappings live in the private repository.</small>
         </div>
-        <pre class="terminal-log"><code>// Arduino active-low read + Python watchdog concept
+        <pre class="terminal-log"><code>// Illustrative active-low read + Python watchdog concept
 uint16_t state = 0;
-if (digitalRead(PIN_SQUARE) == LOW) state |= (1U &lt;&lt; 8);  // INPUT_PULLUP active-low
+if (digitalRead(PIN_SQUARE) == LOW) state |= (1U &lt;&lt; 4);  // Bit 4 = Square (INPUT_PULLUP)
 // Host bridge: if (now - last_valid_frame &gt; TIMEOUT_MS) release_all_keys();</code></pre>
         <p>Tested live in Tekken on PPSSPP, deterministic framing turns an inexpensive microcontroller into a self-healing input peripheral. One clean packet erases any prior transmission glitch, and silence defaults safely to neutral. In both campus reporting and embedded firmware, reliability comes from bounding what can go wrong before the deadline or the next round begins.</p>
-        <p><a class="inline" href="tekken.html">Inspect Tekken Controller teardown &amp; bit-packer →</a></p>
+        <p><a class="inline" href="tekken.html">Inspect Tekken Controller teardown &amp; bit-packer</a></p>
       </article>
 
       <article class="dispatch-article" id="dispatch-03">
-        <div class="project-meta"><span>DISPATCH 03 · SOFTWARE SIGNAL-TO-NOISE</span><span>RELAI &amp; BUSINA / PYTHON &amp; PWA</span></div>
-        <h2>Signal-to-Noise in Software — Service-Worker Resilience and Embedding Deduplication</h2>
+        <div class="project-meta"><span>Dispatch 03 · Software signal-to-noise</span><span>RelAI &amp; BUSINA / Python &amp; PWA</span></div>
+        <h2>Signal-to-Noise in Software: Service-Worker Resilience and Embedding Deduplication</h2>
         <p>Every newsroom learns early that publishing three slightly reworded bulletins about the same traffic advisory wastes the reader’s attention, while printing nothing at all when a field link drops leaves commuters stranded. Software engineering faces that identical information-theory problem from two directions: keeping the delivery channel alive under weak connectivity, and suppressing redundant notifications without hiding genuine alerts.</p>
-        <p>On Team ALT F4’s BUSINA mobility PWA—built for the Cubao–Quiapo jeepney corridor and awarded 2nd Runner-Up at SPARKFEST 2026—channel resilience started in the browser cache. Commuters on moving vehicles cross cellular handoffs where heavy map bundles and uncached JavaScript chunks stall. Pairing React and Vite with Workbox service-worker precaching ensures the application shell, commuter route checklist, and low-bandwidth list view render immediately from local storage, isolating critical route state from transient network loss while waiting for live operator or vehicle updates.</p>
+        <p>On Team ALT F4’s BUSINA mobility PWA (built for the Cubao-Quiapo jeepney corridor and awarded 2nd Runner-Up at SPARKFEST 2026), channel resilience started in the browser cache. Commuters on moving vehicles cross cellular handoffs where heavy map bundles and uncached JavaScript chunks stall. Pairing React and Vite with Workbox service-worker precaching ensures the application shell, commuter route checklist, and low-bandwidth list view render immediately from local storage, isolating critical route state from transient network loss while waiting for live operator or vehicle updates.</p>
         <p>RelAI approaches the inverse problem at the application layer: too many noisy updates arriving simultaneously across tools. Exact string equality misses duplicate notifications whenever email digests, repository webhooks, and chat pings rephrase the same event with different headers. By encoding normalized messages into dense vectors with Sentence Transformers inside a Python and FastAPI pipeline, RelAI groups alerts whose cosine similarity exceeds a calibrated threshold τ, keeping full source metadata and natural-language query context intact in SQLite so merged threads remain auditable. Core categorization and deduplication pipelines are complete, with external source adapters queued next.</p>
         <div class="diagram-frame">
           <p class="eyebrow">FIG 03 // EMBEDDING COSINE SIMILARITY CLUSTERING</p>
@@ -130,12 +141,13 @@ if (digitalRead(PIN_SQUARE) == LOW) state |= (1U &lt;&lt; 8);  // INPUT_PULLUP a
 sim = float(np.dot(vec_a, vec_b) / (np.linalg.norm(vec_a) * np.linalg.norm(vec_b)))
 if sim &gt;= threshold_tau:
     merge_into_thread(thread_id, incoming_event)</code></pre>
-        <p>Whether caching transit routes in Workbox or clustering embeddings in FastAPI, the goal mirrors campus journalism: deliver the signal cleanly, cut duplicate noise, and never drop the reader when bandwidth gets tight. An engineer writing field software uses the same editorial instinct as a news desk—verifying sources, discarding repetition, preserving traceable provenance, and surfacing the exact actionable state a commuter or developer needs next without drowning critical alerts in clutter.</p>
-        <p><a class="inline" href="relai.html">Inspect RelAI teardown &amp; cosine simulator →</a><a class="inline" href="busina.html">Inspect BUSINA PWA teardown →</a></p>
+        <p>Whether caching transit routes in Workbox or clustering embeddings in FastAPI, the goal mirrors campus journalism: deliver the signal cleanly, cut duplicate noise, and never drop the reader when bandwidth gets tight. An engineer writing field software uses the same editorial instinct as a news desk: verifying sources, discarding repetition, preserving traceable provenance, and surfacing the exact actionable state a commuter or developer needs next without drowning critical alerts in clutter.</p>
+        <p><a class="inline" href="relai.html">Inspect RelAI teardown &amp; cosine simulator</a><a class="inline" href="busina.html">Inspect BUSINA PWA teardown</a></p>
       </article>
     </section>
   </main>
-  <footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics · Development · Design</span><a href="contact.html">Get in touch ↗</a></footer>
-  <script src="app.js"></script>
+  <footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics, Development, and Design</span><a href="contact.html">Get in touch</a></footer>
+  <script src="js/utils.js" defer></script>
+  <script src="app.js" defer></script>
 </body>
 </html>

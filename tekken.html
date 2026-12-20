@@ -3,10 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Arduino-Powered Tekken Controller — Engineering Teardown · Jargon: Jhon Rey D. Oquendo</title>
+  <title>Arduino-Powered Tekken Controller: Engineering Teardown · Jargon: Jhon Rey D. Oquendo</title>
   <meta name="description" content="Engineering teardown of the Arduino-Powered Tekken Controller: bitwise serial encoding, INPUT_PULLUP hardware wiring, timeout safety, and Python bridge for PPSSPP.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#07100d">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="canonical" href="https://jhonristh.github.io/Jargon/tekken.html">
+  <meta property="og:title" content="Arduino-Powered Tekken Controller: Engineering Teardown · Jargon: Jhon Rey D. Oquendo">
+  <meta property="og:description" content="Engineering teardown of the Arduino-Powered Tekken Controller: bitwise serial encoding, INPUT_PULLUP hardware wiring, timeout safety, and Python bridge for PPSSPP.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jhonristh.github.io/Jargon/tekken.html">
+  <meta property="og:image" content="https://jhonristh.github.io/Jargon/assets/images/og-card.png">
+  <meta property="og:image:alt" content="Jargon: Jhon Rey D. Oquendo engineering portfolio card">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-project="tekken">
@@ -14,9 +25,9 @@
   <header><a class="brand" href="index.html">jargon<span>.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" aria-current="page">Projects</a><a href="skills.html">Skills</a><a href="dispatches.html">Dispatches</a><a href="journey.html">Journey</a><a href="credentials.html">Credentials</a><a href="achievements.html">Achievements</a><a href="contact.html">Contact</a><a href="resume.html" class="nav-cv">CV</a></nav></header>
   <main id="main">
     <div class="case">
-      <a class="inline" href="projects.html">← All projects</a>
-      <p class="eyebrow" id="case-category">05 / HARDWARE &amp; EMBEDDED · PROTOTYPE</p>
+      <a class="inline" href="projects.html">All projects</a>
       <h1 id="case-title">Arduino-Powered Tekken Controller</h1>
+      <p class="micro" id="case-category">05 / Hardware &amp; embedded · Prototype</p>
 
       <div class="spec-grid" aria-label="Project specifications">
         <div><span>Category</span><strong>Hardware &amp; Embedded / Prototype</strong></div>
@@ -82,8 +93,8 @@
       <h2>Interactive Bitwise Serial Protocol Scope</h2>
       <div id="tekken-packet-widget" class="instrument-box">
         <div class="instrument-head">
-          <span>BITWISE SERIAL CONTROLLER &amp; PROTOCOL SCOPE</span>
-          <span class="model-badge">INTERACTIVE PROTOCOL MODEL</span>
+          <span>Bitwise serial controller &amp; protocol scope</span>
+          <span class="model-badge">Interactive protocol model</span>
         </div>
         <p>Interactive protocol simulator enhances this mount when JavaScript is active: test 8-direction stick combinations plus Square, Triangle, Circle, Cross, L1, R1, Start, and Select to inspect live 16-bit bit-packing, active-low <code>INPUT_PULLUP</code> voltage states, <code>0xAA &lt;HI&gt; &lt;LO&gt; &lt;XOR_CRC&gt;</code> framing, and watchdog timeout auto-release.</p>
       </div>
@@ -117,19 +128,19 @@
       </table>
 
       <aside class="callout-debug">
-        <p class="eyebrow">ENGINEERING TRADE-OFF &amp; FAILURE-MODE DESIGN</p>
-        <h3>Bitwise State Snapshots vs. Edge-Only Key Events</h3>
-        <p>Sending only "button down" and "button up" edge packets over UART creates a classic ghost-latch failure mode: if a single byte drops or the USB cable shifts mid-combo, the host emulator never receives the key-up event and locks the fighter into continuous movement or guard. Packing the complete control state as a continuous bitwise snapshot—paired with a host-side serial timeout watchdog in Python—trades slightly higher per-frame bit density for self-healing recovery. The very next clean frame corrects any missed edge, and losing the serial heartbeat automatically releases every held key.</p>
+        <h3>Engineering trade-off: bitwise state snapshots vs. edge-only key events</h3>
+        <p>Sending only “button down” and “button up” edge packets over UART creates a classic ghost-latch failure mode: if a single byte drops or the USB cable shifts mid-combo, the host emulator never receives the key-up event and locks the fighter into continuous movement or guard. Packing the complete control state as a continuous bitwise snapshot, paired with a host-side serial timeout watchdog in Python, trades slightly higher per-frame bit density for self-healing recovery. The very next clean frame corrects any missed edge, and losing the serial heartbeat automatically releases every held key.</p>
       </aside>
 
       <div class="card-links">
-        <a class="button" href="https://github.com/jhonristh/Tekken" target="_blank" rel="noopener">Repository (private) ↗</a>
-        <a class="inline" href="dispatches.html#dispatch-02">Read Dispatch 02: Deterministic Input Framing →</a>
+        <a class="button" href="https://github.com/jhonristh/Tekken" target="_blank" rel="noopener">Repository (private)</a>
+        <a class="inline" href="dispatches.html#dispatch-02">Read Dispatch 02: Deterministic Input Framing</a>
       </div>
     </div>
   </main>
-  <footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics · Development · Design</span><a href="contact.html">Get in touch ↗</a></footer>
-  <script src="app.js"></script>
-  <script src="instruments.js" defer></script>
+  <footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics, Development, and Design</span><a href="contact.html">Get in touch</a></footer>
+  <script src="js/utils.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="js/tekken-scope.js" defer></script>
 </body>
 </html>

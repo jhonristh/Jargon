@@ -688,7 +688,12 @@
 
       const saveState = () => {
         const state = getFormState();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          feedback.textContent = 'Could not save locally (browser storage restricted or full).';
+          console.warn('Could not save Q&A state:', err);
+        }
         updateProgress();
       };
 
@@ -843,7 +848,11 @@
       document.getElementById('btn-clear').addEventListener('click', () => {
         if (!window.confirm('Clear all saved answers in this Q&A form?')) return;
         form.reset();
-        localStorage.removeItem(STORAGE_KEY);
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          console.warn('Could not clear saved Q&A state:', err);
+        }
         updateProgress();
         renderMarkdown();
         feedback.textContent = 'Form cleared.';

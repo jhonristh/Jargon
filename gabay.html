@@ -3,10 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>GabayNegosyo — Engineering Teardown · Jargon: Jhon Rey D. Oquendo</title>
+  <title>GabayNegosyo: Engineering Teardown · Jargon: Jhon Rey D. Oquendo</title>
   <meta name="description" content="Engineering teardown of GabayNegosyo: Next.js and Supabase web platform guiding Philippine business registration workflows for accounting students.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#07100d">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="canonical" href="https://jhonristh.github.io/Jargon/gabay.html">
+  <meta property="og:title" content="GabayNegosyo: Engineering Teardown · Jargon: Jhon Rey D. Oquendo">
+  <meta property="og:description" content="Engineering teardown of GabayNegosyo: Next.js and Supabase web platform guiding Philippine business registration workflows for accounting students.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jhonristh.github.io/Jargon/gabay.html">
+  <meta property="og:image" content="https://jhonristh.github.io/Jargon/assets/images/og-card.png">
+  <meta property="og:image:alt" content="Jargon: Jhon Rey D. Oquendo engineering portfolio card">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-project="gabay">
@@ -14,9 +25,9 @@
   <header><a class="brand" href="index.html">jargon<span>.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" aria-current="page">Projects</a><a href="skills.html">Skills</a><a href="dispatches.html">Dispatches</a><a href="journey.html">Journey</a><a href="credentials.html">Credentials</a><a href="achievements.html">Achievements</a><a href="contact.html">Contact</a><a href="resume.html" class="nav-cv">CV</a></nav></header>
   <main id="main">
     <div class="case">
-      <a class="inline" href="projects.html">← All projects</a>
-      <p class="eyebrow" id="case-category">02 / SOFTWARE · CLIENT PROJECT</p>
+      <a class="inline" href="projects.html">All projects</a>
       <h1 id="case-title">GabayNegosyo</h1>
+      <p class="micro" id="case-category">02 / Software · Client project</p>
 
       <div class="spec-grid" aria-label="Project specifications">
         <div><span>Category</span><strong>Software / Client Web Platform</strong></div>
@@ -27,7 +38,7 @@
       </div>
 
       <h2>Problem &amp; Engineering Constraints</h2>
-      <p>Navigating Philippine business registration—including BIR forms, penalty rules, and recurring renewal requirements—presents a steep cognitive barrier when presented as scattered static PDFs and agency circulars. A student client team supporting accounting students needed an accessible web platform that converts regulatory text into an actionable, step-by-step decision flow.</p>
+      <p>Navigating Philippine business registration (including BIR forms, penalty rules, and recurring renewal requirements) presents a steep cognitive barrier when presented as scattered static PDFs and agency circulars. A student client team supporting accounting students needed an accessible web platform that converts regulatory text into an actionable, step-by-step decision flow.</p>
       <p>As Sole Web Developer, the core engineering constraint was translating domain-heavy accounting and compliance rules from the client team into a clean, unambiguous user state machine. Rather than overwhelming first-time users with every tax form at once, the interface collects a concise business profile first, derives a tailored compliance checklist, and links each step directly to the relevant BIR forms, penalty context, and renewal timeline using Next.js backed by Supabase.</p>
 
       <div class="diagram-frame">
@@ -104,18 +115,18 @@
       </table>
 
       <aside class="callout-debug">
-        <p class="eyebrow">ENGINEERING TRADE-OFF &amp; FAILURE-MODE DESIGN</p>
-        <h3>Structured Decision Tree vs. Open-Ended Chat Guidance</h3>
+        <h3>Engineering trade-off: structured decision tree vs. open-ended chat guidance</h3>
         <p>When building compliance tools, free-form text generation introduces hallucination risk around statutory form numbers, deadlines, and penalty rules. GabayNegosyo deliberately models registration as a deterministic, profile-driven checklist rather than an unconstrained prompt box. The trade-off is less conversational flexibility for edge-case queries, but the failure mode is bounded: users always receive reproducible, client-reviewed registration steps, BIR form references, and renewal checkpoints sourced directly from the verified schema in Supabase.</p>
       </aside>
 
       <div class="card-links">
-        <a class="button" href="https://gabay-negosyo.vercel.app/" target="_blank" rel="noopener">Open live site ↗</a>
-        <a class="inline" href="projects.html">Return to project index →</a>
+        <a class="button" href="https://gabay-negosyo.vercel.app/" target="_blank" rel="noopener">Open live site</a>
+        <a class="inline" href="projects.html">Return to project index</a>
       </div>
     </div>
   </main>
-  <footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics · Development · Design</span><a href="contact.html">Get in touch ↗</a></footer>
-  <script src="app.js"></script>
+  <footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics, Development, and Design</span><a href="contact.html">Get in touch</a></footer>
+  <script src="js/utils.js" defer></script>
+  <script src="app.js" defer></script>
 </body>
 </html>

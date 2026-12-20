@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Run static site verification
+        run: python tools/verify_site.py
+
+      - name: Run Python content-builder unit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Run engineering model & protocol unit tests
+        run: node --test tests/test_models.mjs

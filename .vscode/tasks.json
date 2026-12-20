@@ -5,14 +5,21 @@
       "label": "Update site from Excel",
       "type": "shell",
       "command": "python tools/build_content.py",
-      "windows": { "command": "py tools/build_content.py" },
+      "windows": { "command": "py -3 tools/build_content.py" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Verify site & run tests",
+      "type": "shell",
+      "command": "python tools/verify_site.py && python -m unittest discover -s tests -p 'test_*.py' && node --test tests/test_models.mjs",
+      "windows": { "command": "py -3 tools/verify_site.py; if ($?) { py -3 -m unittest discover -s tests -p 'test_*.py' }; if ($?) { node --test tests/test_models.mjs }" },
       "problemMatcher": []
     },
     {
       "label": "Serve locally (port 8000)",
       "type": "shell",
       "command": "python3 -m http.server 8000 --bind 127.0.0.1",
-      "windows": { "command": "py -m http.server 8000 --bind 127.0.0.1" },
+      "windows": { "command": "py -3 -m http.server 8000 --bind 127.0.0.1" },
       "isBackground": true,
       "problemMatcher": []
     }

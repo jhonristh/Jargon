@@ -3,10 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>BUSINA — Engineering Teardown · Jargon: Jhon Rey D. Oquendo</title>
-  <meta name="description" content="Engineering teardown of BUSINA: Cubao–Quiapo jeepney fleet intelligence PWA built with React, Vite, and Workbox for GDG PUP SPARKFEST 2026.">
+  <title>BUSINA: Engineering Teardown · Jargon: Jhon Rey D. Oquendo</title>
+  <meta name="description" content="Engineering teardown of BUSINA: Cubao-Quiapo jeepney fleet intelligence PWA built with React, Vite, and Workbox for GDG PUP SPARKFEST 2026.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#07100d">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="canonical" href="https://jhonristh.github.io/Jargon/busina.html">
+  <meta property="og:title" content="BUSINA: Engineering Teardown · Jargon: Jhon Rey D. Oquendo">
+  <meta property="og:description" content="Engineering teardown of BUSINA: Cubao-Quiapo jeepney fleet intelligence PWA built with React, Vite, and Workbox for GDG PUP SPARKFEST 2026.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jhonristh.github.io/Jargon/busina.html">
+  <meta property="og:image" content="https://jhonristh.github.io/Jargon/assets/images/og-card.png">
+  <meta property="og:image:alt" content="Jargon: Jhon Rey D. Oquendo engineering portfolio card">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-project="busina">
@@ -14,9 +25,9 @@
   <header><a class="brand" href="index.html">jargon<span>.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" aria-current="page">Projects</a><a href="skills.html">Skills</a><a href="dispatches.html">Dispatches</a><a href="journey.html">Journey</a><a href="credentials.html">Credentials</a><a href="achievements.html">Achievements</a><a href="contact.html">Contact</a><a href="resume.html" class="nav-cv">CV</a></nav></header>
   <main id="main">
     <div class="case">
-      <a class="inline" href="projects.html">← All projects</a>
-      <p class="eyebrow" id="case-category">01 / SOFTWARE · MOBILITY PWA</p>
+      <a class="inline" href="projects.html">All projects</a>
       <h1 id="case-title">BUSINA</h1>
+      <p class="micro" id="case-category">01 / Software · Mobility PWA</p>
 
       <div class="spec-grid" aria-label="Project specifications">
         <div><span>Category</span><strong>Software / Mobility PWA</strong></div>
@@ -27,8 +38,8 @@
       </div>
 
       <h2>Problem &amp; Engineering Constraints</h2>
-      <p>Public jeepney commuting along high-density Metro Manila corridors such as Cubao–Quiapo lacks reliable arrival visibility, route occupancy context, and operator-level fleet coordination. Riders waiting along congested stops have no lightweight way to verify approaching units, while operators lack a unified view of active vehicles across the route.</p>
-      <p>Built by Team ALT F4 for GDG PUP’s SPARKFEST 2026—where the project placed 2nd Runner-Up—BUSINA targeted two distinct user surfaces inside one installable Progressive Web App: a fast commuter interface offering both spatial map and low-bandwidth list views for the Cubao–Quiapo corridor, and an operator dashboard designed around real-time vehicle state. As Frontend Lead and PWA Developer, my responsibility was architecting the client shell, route views, and Workbox caching behavior so the application stays responsive under intermittent mobile cellular coverage rather than shipping a fragile single-page prototype.</p>
+      <p>Public jeepney commuting along high-density Metro Manila corridors such as Cubao-Quiapo lacks reliable arrival visibility, route occupancy context, and operator-level fleet coordination. Riders waiting along congested stops have no lightweight way to verify approaching units, while operators lack a unified view of active vehicles across the route.</p>
+      <p>Built by Team ALT F4 for GDG PUP’s SPARKFEST 2026 (where the project placed 2nd Runner-Up), BUSINA targeted two distinct user surfaces inside one installable Progressive Web App: a fast commuter interface offering both spatial map and low-bandwidth list views for the Cubao-Quiapo corridor, and an operator dashboard designed around real-time vehicle state. As Frontend Lead and PWA Developer, my responsibility was architecting the client shell, route views, and Workbox caching behavior so the application stays responsive under intermittent mobile cellular coverage rather than shipping a fragile single-page prototype.</p>
 
       <div class="diagram-frame">
         <p class="eyebrow">SYSTEM TOPOLOGY // COMMUTER PWA &amp; TELEMETRY FLOW</p>
@@ -73,7 +84,7 @@
 
             <text x="466" y="52" text-anchor="middle" fill="var(--green)">COMMUTER VIEW</text>
             <text x="466" y="70" text-anchor="middle">Map &amp; List Mode</text>
-            <text x="466" y="84" text-anchor="middle" fill="var(--muted)" font-size="9">Cubao–Quiapo</text>
+            <text x="466" y="84" text-anchor="middle" fill="var(--muted)" font-size="9">Cubao-Quiapo</text>
 
             <text x="466" y="152" text-anchor="middle" fill="var(--green)">OPERATOR VIEW</text>
             <text x="466" y="170" text-anchor="middle">Fleet Dashboard</text>
@@ -103,7 +114,7 @@
             </tr>
             <tr>
               <td>Commuter Experience</td>
-              <td>Rapid corridor status along Cubao–Quiapo via map or low-data list view</td>
+              <td>Rapid corridor status along Cubao-Quiapo via map or low-data list view</td>
               <td>Frontend views and navigation structure built for SPARKFEST MVP; landing &amp; PWA shell live</td>
             </tr>
             <tr>
@@ -120,18 +131,18 @@
       </table>
 
       <aside class="callout-debug">
-        <p class="eyebrow">ENGINEERING TRADE-OFF &amp; FAILURE-MODE DESIGN</p>
-        <h3>Map-Heavy Rendering vs. Low-Bandwidth Commuter Reliability</h3>
-        <p>A real-time transit map is the intuitive centerpiece for a hackathon demo, yet interactive map tiles are the first component to stall on congested commuter cellular connections or entry-level Android phones. Instead of coupling the entire experience to live map tile streaming, the frontend separates the application shell from live map rendering through Workbox precaching and pairs the map view with a structured text/list view of Cubao–Quiapo route state. The trade-off is maintaining two synchronized view representations in React, which buys graceful degradation: when live telemetry or tile requests lag, the cached PWA shell still boots deterministically instead of leaving a commuter staring at a blank white viewport.</p>
+        <h3>Engineering trade-off: map-heavy rendering vs. low-bandwidth commuter reliability</h3>
+        <p>A real-time transit map is the intuitive centerpiece for a hackathon demo, yet interactive map tiles are the first component to stall on congested commuter cellular connections or entry-level Android phones. Instead of coupling the entire experience to live map tile streaming, the frontend separates the application shell from live map rendering through Workbox precaching and pairs the map view with a structured text/list view of Cubao-Quiapo route state. The trade-off is maintaining two synchronized view representations in React, which buys graceful degradation: when live telemetry or tile requests lag, the cached PWA shell still boots deterministically instead of leaving a commuter staring at a blank white viewport.</p>
       </aside>
 
       <div class="card-links">
-        <a class="button" href="https://busina-one.vercel.app/" target="_blank" rel="noopener">Open live site ↗</a>
-        <a class="inline" href="dispatches.html#dispatch-03">Read Dispatch 03: Service-Worker Resilience →</a>
+        <a class="button" href="https://busina-one.vercel.app/" target="_blank" rel="noopener">Open live site</a>
+        <a class="inline" href="dispatches.html#dispatch-03">Read Dispatch 03: Service-Worker Resilience</a>
       </div>
     </div>
   </main>
-  <footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics · Development · Design</span><a href="contact.html">Get in touch ↗</a></footer>
-  <script src="app.js"></script>
+  <footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics, Development, and Design</span><a href="contact.html">Get in touch</a></footer>
+  <script src="js/utils.js" defer></script>
+  <script src="app.js" defer></script>
 </body>
 </html>

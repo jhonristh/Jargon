@@ -3,10 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>RelAI — Engineering Teardown · Jargon: Jhon Rey D. Oquendo</title>
+  <title>RelAI: Engineering Teardown · Jargon: Jhon Rey D. Oquendo</title>
   <meta name="description" content="Engineering teardown of RelAI: AI notification and attention platform using Python, FastAPI, Sentence Transformers cosine deduplication, and SQLite.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#07100d">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="canonical" href="https://jhonristh.github.io/Jargon/relai.html">
+  <meta property="og:title" content="RelAI: Engineering Teardown · Jargon: Jhon Rey D. Oquendo">
+  <meta property="og:description" content="Engineering teardown of RelAI: AI notification and attention platform using Python, FastAPI, Sentence Transformers cosine deduplication, and SQLite.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jhonristh.github.io/Jargon/relai.html">
+  <meta property="og:image" content="https://jhonristh.github.io/Jargon/assets/images/og-card.png">
+  <meta property="og:image:alt" content="Jargon: Jhon Rey D. Oquendo engineering portfolio card">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-project="relai">
@@ -14,9 +25,9 @@
   <header><a class="brand" href="index.html">jargon<span>.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu +</button><nav id="navigation" aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html" aria-current="page">Projects</a><a href="skills.html">Skills</a><a href="dispatches.html">Dispatches</a><a href="journey.html">Journey</a><a href="credentials.html">Credentials</a><a href="achievements.html">Achievements</a><a href="contact.html">Contact</a><a href="resume.html" class="nav-cv">CV</a></nav></header>
   <main id="main">
     <div class="case">
-      <a class="inline" href="projects.html">← All projects</a>
-      <p class="eyebrow" id="case-category">04 / AI CORE · SOFTWARE IN DEVELOPMENT</p>
+      <a class="inline" href="projects.html">All projects</a>
       <h1 id="case-title">RelAI</h1>
+      <p class="micro" id="case-category">04 / AI Core · Software in development</p>
 
       <div class="spec-grid" aria-label="Project specifications">
         <div><span>Category</span><strong>AI Core / Software in Development</strong></div>
@@ -27,8 +38,8 @@
       </div>
 
       <h2>Problem &amp; Engineering Constraints</h2>
-      <p>Engineering teams and students receive the same operational events across multiple disconnected channels—CI build alerts in email, repository pings, chat reminders, and issue trackers—turning a single incident into half a dozen competing notifications. Exact string matching fails to catch cross-source duplicates when each platform formats the same event with different prefixes, timestamps, and boilerplate.</p>
-      <p>RelAI ("Less noise. More signal.") tackles attention fragmentation by normalizing incoming notifications into a single FastAPI service, embedding message payloads with Sentence Transformers for cross-source semantic deduplication, categorizing events by priority, and persisting unified threads in local SQLite for natural-language operations. Core categorization and semantic deduplication pipelines are completed; external platform source adapters are the next milestone.</p>
+      <p>Engineering teams and students receive the same operational events across multiple disconnected channels (CI build alerts in email, repository pings, chat reminders, and issue trackers), turning a single incident into half a dozen competing notifications. Exact string matching fails to catch cross-source duplicates when each platform formats the same event with different prefixes, timestamps, and boilerplate.</p>
+      <p>RelAI (“Less noise. More signal.”) tackles attention fragmentation by normalizing incoming notifications into a single FastAPI service, embedding message payloads with Sentence Transformers for cross-source semantic deduplication, categorizing events by priority, and persisting unified threads in local SQLite for natural-language operations. Core categorization and semantic deduplication pipelines are completed; external platform source adapters are the next milestone.</p>
 
       <div class="diagram-frame">
         <p class="eyebrow">AI PIPELINE // CROSS-SOURCE DEDUPLICATION &amp; CATEGORIZATION</p>
@@ -86,10 +97,10 @@
       <h2>Interactive Semantic Deduplication Simulator</h2>
       <div id="relai-dedup-widget" class="instrument-box">
         <div class="instrument-head">
-          <span>SEMANTIC ATTENTION &amp; COSINE DEDUPLICATION SIMULATOR</span>
-          <span class="model-badge">INTERACTIVE COSINE DEDUP MODEL</span>
+          <span>Semantic attention &amp; cosine deduplication simulator</span>
+          <span class="model-badge">Interactive cosine dedup model</span>
         </div>
-        <p>Interactive simulator enhances this panel when JavaScript is active: adjust the cosine-similarity threshold <code>τ</code> (0.55–0.95) across normalized semantic vectors to observe how duplicate cross-channel alerts collapse into unified inbox threads versus distinct noise items.</p>
+        <p>Interactive simulator enhances this panel when JavaScript is active: adjust the cosine-similarity threshold <code>τ</code> (0.55-0.95) across normalized semantic vectors to observe how duplicate cross-channel alerts collapse into unified inbox threads versus distinct noise items.</p>
       </div>
 
       <h2>Architecture &amp; Status Matrix</h2>
@@ -126,19 +137,19 @@
       </table>
 
       <aside class="callout-debug">
-        <p class="eyebrow">ENGINEERING TRADE-OFF &amp; FAILURE-MODE DESIGN</p>
-        <h3>Cosine Threshold Tuning: False Merges vs. Missed Duplicates</h3>
+        <h3>Engineering trade-off: cosine threshold tuning, false merges vs. missed duplicates</h3>
         <p>Deduplication thresholds sit on an asymmetric risk curve. Setting the cosine similarity cutoff too low aggressively merges distinct incidents that merely share infrastructure vocabulary (e.g., two separate deployment warnings on different services), hiding a real failure inside an unrelated thread. Setting the threshold too high preserves noisy duplicates whenever platforms reword timestamps or subject lines. RelAI decouples embedding vector generation from threshold policy and retains source event references inside SQLite, ensuring grouped notifications remain inspectable rather than silently discarded.</p>
       </aside>
 
       <div class="card-links">
-        <a class="button" href="https://github.com/jhonristh/RelAI-Unified_Inbox" target="_blank" rel="noopener">View repository ↗</a>
-        <a class="inline" href="dispatches.html#dispatch-03">Read Dispatch 03: Signal-to-Noise in Software →</a>
+        <a class="button" href="https://github.com/jhonristh/RelAI-Unified_Inbox" target="_blank" rel="noopener">View repository</a>
+        <a class="inline" href="dispatches.html#dispatch-03">Read Dispatch 03: Signal-to-Noise in Software</a>
       </div>
     </div>
   </main>
-  <footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics · Development · Design</span><a href="contact.html">Get in touch ↗</a></footer>
-  <script src="app.js"></script>
-  <script src="instruments.js" defer></script>
+  <footer><div><a class="brand" href="index.html">jargon<span>.</span></a><p>Jhon Rey D. Oquendo<br>Journey to Become an Engineer</p></div><span>Electronics, Development, and Design</span><a href="contact.html">Get in touch</a></footer>
+  <script src="js/utils.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="js/relai-sim.js" defer></script>
 </body>
 </html>

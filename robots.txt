@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jhonristh.github.io/Jargon/sitemap.xml

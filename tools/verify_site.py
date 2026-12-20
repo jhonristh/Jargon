@@ -1,13 +1,19 @@
 """Verification script for the Jargon static portfolio site."""
 
 from html.parser import HTMLParser
+import json
+import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
+
+EXPECTED_PUBLIC_PAGES = 15
+EXPECTED_TOTAL_HTML = 16  # 15 public pages + 404.html
 
 EXPECTED_NAV_LINKS = [
     "index.html",
@@ -37,27 +43,32 @@ INSTRUMENT_MOUNTS = {
     "relai.html": ["relai-dedup-widget"],
 }
 
-EXPECTED_MOUNT_IDS = [
-    "jan-os-console",
-    "ascii-starship-stage",
-    "ascii-ship-canvas",
-    "am-scope-widget",
-    "am-pcb-layers",
-    "tekken-packet-widget",
-    "relai-dedup-widget",
-]
+EXPECTED_MODULE_IDS = {
+    "js/console.js": ["jan-os-console"],
+    "js/starship.js": ["ascii-starship-stage", "ascii-ship-canvas"],
+    "js/am-scope.js": ["am-scope-widget", "am-pcb-layers"],
+    "js/tekken-scope.js": ["tekken-packet-widget"],
+    "js/relai-sim.js": ["relai-dedup-widget"],
+}
 
 HOMEPAGE_PAYLOAD_FILES = [
     "index.html",
     "style.css",
+    "favicon.svg",
+    "assets/images/portrait-96.webp",
+    "js/utils.js",
     "app.js",
-    "instruments.js",
+    "js/orbital-math.js",
+    "js/console.js",
+    "js/starship.js",
+    "js/waves.js",
 ]
 
-PAYLOAD_BUDGET_BYTES = 250_000
+PAYLOAD_BUDGET_BYTES = 200_000
 MIN_CASE_PROSE_CHARS = 800
 THEMATIC_SVG_PAGES = (
     "busina.html",
+    "receiver.html",
     "gabay.html",
     "relai.html",
     "tekken.html",
@@ -81,6 +92,12 @@ class PageInspector(HTMLParser):
         self.ids: set[str] = set()
         self.title_parts: list[str] = []
         self.meta_descriptions: list[str] = []
+        self.theme_colors: list[str] = []
+        self.has_csp: bool = False
+        self.has_canonical: bool = False
+        self.has_noindex: bool = False
+        self.inline_events: list[str] = []
+        self.inline_styles: int = 0
         self.case_prose_parts: list[str] = []
         self.case_svg_count: int = 0
 
@@ -100,6 +117,12 @@ class PageInspector(HTMLParser):
         if "id" in attr_map and attr_map["id"]:
             self.ids.add(attr_map["id"])
 
+        for k in attr_map:
+            if k.startswith("on"):
+                self.inline_events.append(f"<{tag_lower} {k}=...>")
+            if k == "style":
+                self.inline_styles += 1
+
         for attr_name in ("href", "src"):
             if attr_name in attr_map:
                 self.refs.append((attr_name, attr_map[attr_name]))
@@ -110,8 +133,20 @@ class PageInspector(HTMLParser):
         if tag_lower == "title":
             self._in_title = True
 
-        if tag_lower == "meta" and attr_map.get("name", "").lower() == "description":
-            self.meta_descriptions.append(attr_map.get("content", "").strip())
+        if tag_lower == "link" and attr_map.get("rel", "").lower() == "canonical" and attr_map.get("href"):
+            self.has_canonical = True
+
+        if tag_lower == "meta":
+            m_name = attr_map.get("name", "").lower()
+            m_http = attr_map.get("http-equiv", "").lower()
+            if m_name == "description":
+                self.meta_descriptions.append(attr_map.get("content", "").strip())
+            elif m_name == "theme-color":
+                self.theme_colors.append(attr_map.get("content", "").strip().lower())
+            elif m_name == "robots" and "noindex" in attr_map.get("content", "").lower():
+                self.has_noindex = True
+            elif m_http == "content-security-policy" and attr_map.get("content", "").strip():
+                self.has_csp = True
 
         if tag_lower == "nav":
             self._in_nav = True
@@ -182,17 +217,20 @@ def check_local_refs(html_path: Path, refs: list[tuple[str, str]]) -> None:
 
 
 def check_html_pages() -> list[Path]:
-    """Verify all 15 HTML files: links, nav, titles, unique descriptions, case studies, mounts."""
+    """Verify all 16 HTML files: links, nav, titles, unique descriptions, CSP, theme-color, chrome parity."""
     html_files = sorted(ROOT.glob("*.html"))
-    assert len(html_files) == 15, (
-        f"Expected 15 HTML files in {ROOT}, found {len(html_files)}: "
+    assert len(html_files) == EXPECTED_TOTAL_HTML, (
+        f"Expected {EXPECTED_TOTAL_HTML} HTML files in {ROOT}, found {len(html_files)}: "
         f"{[p.name for p in html_files]}"
     )
 
     descriptions: dict[str, str] = {}
     parsed: dict[str, PageInspector] = {}
+    headers: set[str] = set()
+    footers: set[str] = set()
 
     for html_path in html_files:
+        raw = html_path.read_text(encoding="utf-8")
         page = parse_html(html_path)
         parsed[html_path.name] = page
 
@@ -203,6 +241,14 @@ def check_html_pages() -> list[Path]:
             f"  Expected: {EXPECTED_NAV_LINKS}\n"
             f"  Actual:   {page.nav_links}"
         )
+
+        h_match = re.search(r"<header>.*?</header>", raw, re.S)
+        f_match = re.search(r"<footer>.*?</footer>", raw, re.S)
+        assert h_match and f_match, f"{html_path.name}: missing <header> or <footer>"
+        h_clean = re.sub(r"\s+", " ", re.sub(r'\s+aria-current="page"', "", h_match.group(0))).strip()
+        f_clean = re.sub(r"\s+", " ", f_match.group(0)).strip()
+        headers.add(re.sub(r">\s+<", "><", h_clean))
+        footers.add(re.sub(r">\s+<", "><", f_clean))
 
         title = "".join(page.title_parts).strip()
         assert title, f"{html_path.name}: missing or empty <title>"
@@ -217,10 +263,25 @@ def check_html_pages() -> list[Path]:
         )
         descriptions[html_path.name] = desc
 
+        assert page.theme_colors == ["#07100d"], (
+            f"{html_path.name}: expected theme-color #07100d, got {page.theme_colors}"
+        )
+        assert page.has_csp, f"{html_path.name}: missing Content-Security-Policy meta tag"
+        assert not page.inline_events, f"{html_path.name}: inline event handlers forbidden: {page.inline_events}"
+        assert page.inline_styles == 0, f"{html_path.name}: found {page.inline_styles} inline style= attribute(s)"
+
+        if html_path.name == "404.html":
+            assert page.has_noindex, "404.html: missing <meta name='robots' content='noindex'>"
+        else:
+            assert page.has_canonical, f"{html_path.name}: missing <link rel='canonical'>"
+
         for src in page.script_srcs:
             assert not src.strip().lower().startswith(("http://", "https://")), (
                 f"{html_path.name}: external <script src={src!r}> is not allowed"
             )
+
+    assert len(headers) == 1, f"Header mismatch across pages: found {len(headers)} variants"
+    assert len(footers) == 1, f"Footer mismatch across pages: found {len(footers)} variants"
 
     for case_name in CASE_STUDY_PAGES:
         assert case_name in parsed, f"Missing case-study file: {case_name}"
@@ -229,52 +290,46 @@ def check_html_pages() -> list[Path]:
         assert len(prose) > MIN_CASE_PROSE_CHARS, (
             f"{case_name}: static .case prose length {len(prose)} <= {MIN_CASE_PROSE_CHARS}"
         )
-        assert page.case_svg_count >= 1, (
-            f"{case_name}: expected at least 1 inline <svg> inside .case"
-        )
+        assert page.case_svg_count >= 1, f"{case_name}: expected at least 1 inline <svg> inside .case"
         for src in page.script_srcs:
-            assert "cases.js" not in src, (
-                f"{case_name}: must not reference cases.js (found {src!r})"
-            )
+            assert "cases.js" not in src, f"{case_name}: must not reference cases.js (found {src!r})"
 
     for page_name, mount_ids in INSTRUMENT_MOUNTS.items():
-        assert page_name in parsed, f"Missing instrument host page: {page_name}"
         page = parsed[page_name]
         for mount_id in mount_ids:
-            assert mount_id in page.ids, (
-                f"{page_name}: missing instrument mount id={mount_id!r}"
-            )
+            assert mount_id in page.ids, f"{page_name}: missing instrument mount id={mount_id!r}"
 
     return html_files
 
 
-def check_instruments_js() -> None:
-    """Verify instruments.js queries the exact expected mount IDs and JS files pass node --check."""
-    instruments_text = (ROOT / "instruments.js").read_text(encoding="utf-8")
-    queried_ids = set(
-        re.findall(r"""document\.getElementById\(\s*['"]([^'"]+)['"]\s*\)""", instruments_text)
-    )
-    for mount_id in EXPECTED_MOUNT_IDS:
-        assert mount_id in queried_ids, (
-            f"instruments.js: missing document.getElementById({mount_id!r})"
-        )
+def check_js_modules() -> None:
+    """Verify split JS modules, zero innerHTML sinks, and node --check syntax validity."""
+    for rel_path, expected_ids in EXPECTED_MODULE_IDS.items():
+        text = (ROOT / rel_path).read_text(encoding="utf-8")
+        queried_ids = set(re.findall(r"""document\.getElementById\(\s*['"]([^'"]+)['"]\s*\)""", text))
+        for mount_id in expected_ids:
+            assert mount_id in queried_ids, f"{rel_path}: missing document.getElementById({mount_id!r})"
 
-    for js_file in ("app.js", "instruments.js"):
+    js_files = [ROOT / "app.js", ROOT / "cases.js"] + sorted((ROOT / "js").glob("*.js"))
+    assert len(js_files) >= 8, f"Expected split JS modules in js/, found {len(js_files)}"
+    for js_path in js_files:
+        text = js_path.read_text(encoding="utf-8")
+        assert "innerHTML" not in text, f"{js_path.relative_to(ROOT)}: innerHTML sink forbidden"
+        assert "jargonthemechange" not in text, f"{js_path.relative_to(ROOT)}: dead jargonthemechange listener"
         proc = subprocess.run(
-            ["node", "--check", js_file],
+            ["node", "--check", str(js_path.relative_to(ROOT))],
             cwd=ROOT,
             capture_output=True,
             text=True,
             check=False,
         )
         assert proc.returncode == 0, (
-            f"node --check {js_file} failed (exit {proc.returncode}):\n"
-            f"{proc.stdout}\n{proc.stderr}"
+            f"node --check {js_path.relative_to(ROOT)} failed:\n{proc.stdout}\n{proc.stderr}"
         )
 
 
 def check_homepage_payload() -> None:
-    """Ensure combined homepage bundle stays under 250 KB."""
+    """Ensure combined homepage bundle (including portrait & favicon) stays under 200 KB."""
     total_bytes = 0
     for rel in HOMEPAGE_PAYLOAD_FILES:
         file_path = ROOT / rel
@@ -287,12 +342,13 @@ def check_homepage_payload() -> None:
 
 
 def check_green_theme() -> None:
-    """Ensure the phosphor-green mission-log theme is restored and no multi-theme switcher remains."""
+    """Ensure the phosphor-green mission-log theme is intact and fonts are loaded via <link>."""
     css_text = (ROOT / "style.css").read_text(encoding="utf-8")
     app_text = (ROOT / "app.js").read_text(encoding="utf-8")
 
     assert "--bg: #07100d;" in css_text, "style.css: missing original phosphor --bg: #07100d"
     assert "--green: #8cf5b3;" in css_text, "style.css: missing original phosphor --green: #8cf5b3"
+    assert "@import " not in css_text, "style.css: remove render-blocking @import (use HTML <link>)"
     assert ".theme-switcher" not in css_text, "style.css: temporary .theme-switcher CSS should be removed"
     assert "data-theme=" not in css_text, "style.css: multi-theme data-theme blocks should be removed"
     assert ".theme-switcher" not in app_text, "app.js: temporary .theme-switcher injection should be removed"
@@ -306,9 +362,7 @@ def check_thematic_svgs() -> None:
         svgs = re.findall(r"<svg\b[^>]*>.*?</svg>", html_text, flags=re.I | re.S)
         assert svgs, f"{page_name}: expected at least 1 inline <svg>"
         for idx, svg_block in enumerate(svgs, start=1):
-            assert "var(--svg-bg)" in svg_block, (
-                f"{page_name}: <svg> #{idx} must use var(--svg-bg)"
-            )
+            assert "var(--svg-bg)" in svg_block, f"{page_name}: <svg> #{idx} must use var(--svg-bg)"
             assert "#07100d" not in svg_block.lower(), (
                 f"{page_name}: <svg> #{idx} still contains hardcoded #07100d background"
             )
@@ -322,8 +376,8 @@ def check_roamer() -> None:
     assert ".ascii-roamer" in css_text, "style.css: missing .ascii-roamer"
 
 
-def check_privacy_ignores() -> None:
-    """Ensure .gitignore and .vercelignore exclude certificate PDFs and tmp/."""
+def check_seo_and_privacy() -> None:
+    """Ensure privacy ignores, robots.txt, sitemap.xml, and vercel.json headers exist."""
     required_entries = ("assets/certificates/*.pdf", "tmp/")
     for ignore_name in (".gitignore", ".vercelignore"):
         ignore_path = ROOT / ignore_name
@@ -332,16 +386,83 @@ def check_privacy_ignores() -> None:
         for entry in required_entries:
             assert entry in lines, f"{ignore_name}: missing required entry {entry!r}"
 
+    robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
+    assert "sitemap.xml" in robots, "robots.txt: missing sitemap reference"
+
+    sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+    locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
+    assert len(locs) == EXPECTED_PUBLIC_PAGES, f"sitemap.xml: expected {EXPECTED_PUBLIC_PAGES} URLs, got {len(locs)}"
+
+    vercel_cfg = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    header_keys = {h["key"] for rule in vercel_cfg.get("headers", []) for h in rule.get("headers", [])}
+    for req in ("Content-Security-Policy", "Strict-Transport-Security", "Permissions-Policy", "Cross-Origin-Opener-Policy"):
+        assert req in header_keys, f"vercel.json: missing security header {req}"
+
+
+def find_hallmark_sloplint() -> Path | None:
+    """Locate Hallmark sloplint.mjs from env var or standard global skill paths."""
+    env_path = os.environ.get("HALLMARK_SLOPLINT")
+    candidates = [Path(env_path)] if env_path else []
+    home = Path.home()
+    candidates.extend([
+        home / ".agents" / "skills" / "hallmark" / "scripts" / "sloplint.mjs",
+        home / ".claude" / "skills" / "hallmark" / "scripts" / "sloplint.mjs",
+    ])
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def check_hallmark_sloplint() -> None:
+    """Run Hallmark anti-slop static gate check across deployed HTML pages and style.css."""
+    sloplint = find_hallmark_sloplint()
+    node = shutil.which("node")
+    if not sloplint or not node:
+        msg = "Hallmark sloplint.mjs or node not found; skipping anti-slop gate"
+        if os.environ.get("HALLMARK_REQUIRED") == "1":
+            raise AssertionError(msg)
+        print(f"[warn] {msg}")
+        return
+
+    targets = [p.name for p in sorted(ROOT.glob("*.html"))] + ["style.css"]
+    proc = subprocess.run(
+        [node, str(sloplint), *targets, "--genre", "atmospheric", "--json"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.stdout.strip(), (
+        f"Hallmark sloplint produced no JSON output (exit {proc.returncode}): {proc.stderr}"
+    )
+    data = json.loads(proc.stdout)
+    summary = data.get("summary", {})
+    fails = summary.get("fails", 0)
+    reflex = summary.get("reflex", 0)
+    rejected = summary.get("rejected", 0)
+    if fails or reflex or rejected:
+        offending = [
+            f"  {f.get('file')}:{f.get('line')} [{f.get('grade')} {f.get('gate')}] {f.get('evidence')}"
+            for f in data.get("findings", [])
+            if f.get("grade") in ("FAIL", "REFLEX", "WAIVER")
+        ][:10]
+        raise AssertionError(
+            f"Hallmark sloplint failed: {fails} FAIL, {reflex} REFLEX, {rejected} REJECTED\n"
+            + "\n".join(offending)
+        )
+
 
 def main() -> int:
     """Run all site verification checks."""
     check_html_pages()
-    check_instruments_js()
+    check_js_modules()
     check_homepage_payload()
     check_green_theme()
     check_thematic_svgs()
     check_roamer()
-    check_privacy_ignores()
+    check_seo_and_privacy()
+    check_hallmark_sloplint()
     print("ALL CHECKS PASSED")
     return 0
 
